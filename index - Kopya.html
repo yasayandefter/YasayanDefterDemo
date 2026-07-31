@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaşayan Defter — WOW MVP</title>
+<style>
+:root{--bg:#060b16;--panel:#0c1424;--panel2:#101b2f;--line:#223653;--text:#f7f9ff;--muted:#9eafc4;--a:#7c8cff;--b:#19c6a4}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 0,#28307a33,transparent 30%),radial-gradient(circle at 90% 10%,#19c6a422,transparent 28%),var(--bg)}
+button,input,textarea{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 4%;gap:20px;background:#060b16dd;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.logo{font-weight:950;font-size:20px;white-space:nowrap}.logo i{color:#8c98ff;font-style:normal}.nav{display:flex;gap:5px;overflow:auto}.nav button{background:transparent;border:0;color:#aebdd0;padding:9px 11px;border-radius:10px;white-space:nowrap}.nav button:hover{background:#142440;color:white}
+.wrap{width:min(1250px,92%);margin:auto;padding:28px 0 70px}.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:25px;padding:50px;border:1px solid #2a4261;border-radius:32px;background:linear-gradient(135deg,#101b31,#091323);box-shadow:0 25px 80px #0005;overflow:hidden}.pill{display:inline-block;border:1px solid #405577;background:#15233c;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:800}.hero h1{font-size:clamp(42px,6vw,76px);line-height:.96;letter-spacing:-3px;margin:20px 0}.hero p{font-size:18px;color:var(--muted);line-height:1.7;max-width:700px}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.primary,.ghost{padding:13px 17px;border-radius:12px;font-weight:850}.primary{border:0;color:#fff;background:linear-gradient(135deg,#6878ff,#9a5cff)}.ghost{color:#fff;background:#142640;border:1px solid #34506e}
+.scene{min-height:320px;position:relative;border-radius:25px;border:1px solid #2b4664;background:radial-gradient(circle at 50% 45%,#7282ff33,transparent 25%),radial-gradient(circle at 25% 75%,#19c6a422,transparent 30%),#081120;display:grid;place-items:center;overflow:hidden}.planet{width:155px;height:155px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff,#aeb8ff 8%,#6b7bff 35%,#37258c 70%,#080d20);box-shadow:0 0 100px #7383ff88}.ring{position:absolute;width:250px;height:72px;border:2px solid #aeb9ff88;border-radius:50%;transform:rotate(-18deg)}.star{position:absolute;font-size:28px;opacity:.75}.x1{left:15%;top:20%}.x2{right:16%;top:28%}.x3{left:22%;bottom:20%}.x4{right:24%;bottom:16%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.stat,.panel,.topic{background:#0c1627e8;border:1px solid var(--line);border-radius:18px}.stat{padding:17px}.stat small{color:#8297b0;display:block}.stat b{font-size:27px}
+.section{margin-top:30px}.section h2{font-size:30px;margin:0}.sub{color:var(--muted);line-height:1.6;margin-top:6px}.search{display:flex;gap:9px;margin-top:16px}.search input,.chat input{flex:1;padding:15px 17px;border-radius:13px;border:1px solid #294361;background:#081221;color:#fff;outline:0}.search input:focus,.chat input:focus{border-color:#7786ff}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.chip{border:1px solid #2a4563;background:#10223a;color:#b9c9dc;padding:9px 13px;border-radius:99px}.chip.on,.chip:hover{background:#5968e8;color:white;border-color:#5968e8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.topic{overflow:hidden;transition:.2s}.topic:hover{transform:translateY(-4px);border-color:#526a89}.visual{height:145px;display:grid;place-items:center;font-size:61px;background:radial-gradient(circle,#ffffff15,transparent 30%),linear-gradient(135deg,#162b48,#101a34)}.body{padding:17px}.body small{color:#8298b1;text-transform:uppercase;letter-spacing:1px}.body h3{margin:7px 0;font-size:21px}.body p{color:#a9b8c9;line-height:1.55;min-height:73px}.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid #2b4664;background:#142741;color:#fff}.row .open{background:#5968e8;border-color:#5968e8}.row .heart{flex:0 0 45px}
+.ai{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{padding:22px}.chat{display:flex;gap:8px;margin-top:15px}.chat button{border:0;border-radius:12px;padding:0 20px;background:linear-gradient(135deg,#19bda1,#6474ff);color:white;font-weight:900}.answer{margin-top:14px;padding:17px;border-radius:13px;background:#081221;border:1px solid #203650;line-height:1.7;min-height:80px}.upload{margin-top:14px;border:1px dashed #45617f;border-radius:16px;padding:25px;text-align:center;background:#091526}.upload input{display:none}.preview{max-width:100%;max-height:230px;border-radius:14px;margin-top:15px;display:none}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tool{padding:18px;border-radius:17px;border:1px solid #29435f;background:#0d1a2d;color:#fff;text-align:left}.tool:hover{border-color:#6878ff;transform:translateY(-2px)}.tool b{display:block;margin-top:7px}.tool span{font-size:27px}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:#000b;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.box{width:min(850px,100%);max-height:90vh;overflow:auto;padding:28px;border-radius:22px;background:#0d192b;border:1px solid #385472;position:relative}.close{position:absolute;right:12px;top:12px;border:0;background:#172943;color:#fff;border-radius:50%;width:38px;height:38px;font-size:22px}.note{width:100%;height:300px;background:#081221;color:#fff;border:1px solid #29435f;border-radius:12px;padding:15px;margin-top:15px;resize:vertical}.choice{display:block;width:100%;text-align:left;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #29435f;background:#142741;color:#fff}.choice:hover{border-color:#7786ff}
+@media(max-width:900px){.hero,.ai{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.hero{padding:30px 21px}.grid{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.search,.chat{flex-direction:column}.chat button{padding:13px}.hero h1{font-size:43px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">📖 <i>YAŞAYAN</i> DEFTER</div>
+  <nav class="nav">
+    <button onclick="go('home')">Ana Sayfa</button><button onclick="go('explore')">Keşfet</button><button onclick="go('ai')">AI</button><button onclick="notes()">📝 Notlar</button><button onclick="quiz()">🧠 Quiz</button>
+  </nav>
+</header>
+
+<main class="wrap">
+<section id="home" class="hero">
+ <div>
+  <span class="pill">✨ YAŞAYAN DEFTER — WOW MVP</span>
+  <h1>Defterin artık<br>seninle konuşuyor.</h1>
+  <p>Bilgi keşfet, soru sor, notlarını yaşat, görsel yükle ve öğrendiklerini test et. Bu sürüm, profesyonel Yaşayan Defter'in kullanıcı deneyimini göstermek için tasarlanmıştır.</p>
+  <div class="btns"><button class="primary" onclick="go('explore')">🌎 Bilgi Evrenini Aç</button><button class="ghost" onclick="go('ai')">🤖 Deftere Sor</button></div>
+ </div>
+ <div class="scene"><span class="star x1">✦</span><span class="star x2">✧</span><span class="star x3">·</span><span class="star x4">✦</span><div class="planet"></div><div class="ring"></div></div>
+</section>
+
+<section class="stats">
+ <div class="stat"><small>Bilgi başlığı</small><b id="count">0</b></div><div class="stat"><small>Kategori</small><b id="cats">0</b></div><div class="stat"><small>Favori</small><b id="favs">0</b></div><div class="stat"><small>Quiz doğrusu</small><b id="score">0</b></div>
+</section>
+
+<section id="explore" class="section">
+ <h2>🌎 Bilgi Evreni</h2><div class="sub">Bir konuya dokun veya aradığını yaz. Kütüphane büyümeye hazır.</div>
+ <div class="search"><input id="search" placeholder="Kara delik, Osmanlı, DNA, yapay zekâ..." oninput="render()"><button class="primary" onclick="clearSearch()">Temizle</button></div>
+ <div id="chips" class="chips"></div><div id="grid" class="grid"></div>
+</section>
+
+<section id="ai" class="section ai">
+ <div class="panel">
+  <h2>🤖 Deftere Sor</h2><div class="sub">MVP'nin yerel bilgi motoru. Profesyonel sürümde gerçek AI API'si bu arayüzün arkasına bağlanacak.</div>
+  <div class="chat"><input id="q" placeholder="Örn: Kara delik nedir?" onkeydown="if(event.key==='Enter')ask()"><button onclick="ask()">SOR</button></div>
+  <div id="answer" class="answer">Buraya sorunu yaz. ✨</div>
+ </div>
+ <div class="panel">
+  <h2>📸 Görsel Laboratuvarı</h2><div class="sub">Fotoğrafını seç; önizlemesini gör ve üzerinde çalışmaya hazır hale getir.</div>
+  <label class="upload">📷 Fotoğraf seçmek için tıkla<input id="imageInput" type="file" accept="image/*" onchange="previewImage(event)"><div id="fileName"></div><img id="preview" class="preview"></label>
+  <div id="imageResult" class="answer">Görsel seçildiğinde burada bilgi alanı açılır.</div>
+ </div>
+</section>
+
+<section class="section">
+ <h2>⚡ Yaşayan Defter Araçları</h2><div class="sub">Tek ekrandan günlük kullanım.</div>
+ <div class="tools" style="margin-top:15px">
+  <button class="tool" onclick="notes()"><span>📝</span><b>Yaşayan Notlar</b><small>Not yaz ve kaydet</small></button>
+  <button class="tool" onclick="quiz()"><span>🧠</span><b>Bilgi Quiz'i</b><small>Kendini test et</small></button>
+  <button class="tool" onclick="favorites()"><span>⭐</span><b>Favoriler</b><small>Kaydettiklerini aç</small></button>
+  <button class="tool" onclick="voice()"><span>🎙️</span><b>Sesli Soru</b><small>Tarayıcı destekliyorsa konuş</small></button>
+ </div>
+</section>
+</main>
+<footer style="text-align:center;color:#71869d;padding:35px;border-top:1px solid #203650">📖 YAŞAYAN DEFTER — Yaz. Sor. Keşfet. Öğren.</footer>
+
+<div id="modal" class="modal"><div class="box"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
+
+<script>
+const data=[
+["Uzay","🌌","Kara Delik","Kara delik, kütleçekiminin çok güçlü olduğu ve olay ufkunun içinden ışığın kaçamadığı kozmik bir yapıdır.","uzay, evren"],
+["Uzay","🪐","Satürn","Satürn, belirgin halka sistemiyle tanınan bir gaz devidir.","gezegen, halka"],
+["Uzay","🔴","Mars","Mars, demir oksit nedeniyle kırmızımsı görünen kayalık bir gezegendir.","gezegen, uzay"],
+["Uzay","☀️","Güneş","Güneş, Güneş Sistemi'nin merkezindeki yıldızdır.","yıldız, sistem"],
+["Bilim","🧬","DNA","DNA, canlıların kalıtsal bilgilerinin büyük bölümünü taşıyan moleküldür.","genetik, biyoloji"],
+["Bilim","🔬","Atom","Atom, maddenin temel yapı taşlarından biridir.","kimya, fizik"],
+["Bilim","🌱","Fotosentez","Bitkiler ışık enerjisinden yararlanarak karbondioksit ve sudan organik besin üretir.","bitki, biyoloji"],
+["Bilim","⚡","Elektrik","Elektrik, elektrik yüklerinin varlığı ve hareketiyle ilişkili fiziksel olayların genel adıdır.","fizik, enerji"],
+["Tarih","🏺","Antik Mısır","Nil Nehri çevresinde gelişen Antik Mısır uygarlığı yazısı, piramitleri ve devlet yapısıyla tanınır.","piramit, Nil"],
+["Tarih","🏛️","Antik Roma","Roma, Akdeniz dünyasında uzun süre etkili olmuş büyük bir antik devlet ve medeniyettir.","Roma, imparatorluk"],
+["Tarih","🕌","Osmanlı İmparatorluğu","Osmanlı, Anadolu'da ortaya çıkıp üç kıtaya yayılan ve yüzyıllarca varlığını sürdüren bir imparatorluktur.","Osmanlı, Anadolu"],
+["Tarih","🇹🇷","Türkiye Cumhuriyeti","Türkiye Cumhuriyeti 29 Ekim 1923 tarihinde ilan edilmiştir.","Türkiye, Cumhuriyet"],
+["Teknoloji","🤖","Yapay Zekâ","Yapay zekâ, bilgisayar sistemlerinin algılama, öğrenme, akıl yürütme ve üretim gibi görevleri gerçekleştirmesini sağlayan yöntemler bütünüdür.","AI, teknoloji"],
+["Teknoloji","🧠","Makine Öğrenmesi","Makine öğrenmesi, sistemlerin verilerden örüntüler öğrenerek tahmin veya karar üretmesini sağlayan yöntemlerdir.","AI, veri"],
+["Teknoloji","🔐","Siber Güvenlik","Siber güvenlik, sistemleri ve verileri yetkisiz erişim ve saldırılara karşı koruma uygulamalarını kapsar.","güvenlik, internet"],
+["Teknoloji","📱","Akıllı Telefon","Akıllı telefonlar uygulama, internet, kamera ve sensör gibi özellikler sunan mobil bilgisayarlardır.","mobil, teknoloji"],
+["Sanat","🎨","Resim","Resim görsel unsurlar aracılığıyla fikir ve duyguları ifade eden sanat dallarındandır.","sanat, renk"],
+["Sanat","🎬","Sinema","Sinema hareketli görüntüler aracılığıyla hikâyeleri ve fikirleri aktaran sanat ve iletişim alanıdır.","film, sanat"],
+["Kültür","🎵","Müzik","Müzik seslerin ritim, melodi ve diğer öğeler aracılığıyla düzenlenmesiyle oluşan sanatsal ifade biçimidir.","sanat, ses"],
+["Psikoloji","🧠","Hafıza","Hafıza bilgilerin kodlanması, saklanması ve gerektiğinde geri çağrılmasıyla ilişkili bilişsel süreçlerdir.","zihin, öğrenme"],
+["Psikoloji","🎯","Motivasyon","Motivasyon bir davranışı başlatan, yönlendiren veya sürdürmeye yardımcı olan süreçlerin genel adıdır.","hedef, davranış"],
+["Felsefe","⚖️","Etik","Etik doğru-yanlış ve iyi-kötü gibi ahlaki değerlendirmeleri inceleyen felsefe dalıdır.","ahlak, felsefe"],
+["Doğa","🌳","Ekosistem","Ekosistem canlı toplulukları ile fiziksel çevreleri arasındaki etkileşimlerden oluşur.","çevre, doğa"],
+["Doğa","♻️","Geri Dönüşüm","Geri dönüşüm kullanılabilir atıkların işlenerek yeniden değerlendirilmesidir.","çevre, atık"],
+["Ekonomi","📈","Enflasyon","Enflasyon, genel fiyat düzeyinin zaman içinde yükselmesiyle ilişkilidir.","ekonomi, fiyat"],
+["Ekonomi","💰","Bütçe","Bütçe belirli bir dönemde beklenen gelir ve giderleri planlamaya yarayan finansal araçtır.","para, finans"],
+["Eğitim","📖","Öğrenme","Öğrenme deneyim ve çalışmayla bilgi, beceri veya davranışlarda meydana gelen değişim sürecidir.","eğitim, hafıza"],
+["Genel Kültür","🌎","Dünya Ülkeleri","Dünyadaki ülkeler farklı coğrafi, tarihi, kültürel ve siyasi özelliklere sahiptir.","ülke, dünya"],
+["Genel Kültür","♟️","Satranç","Satranç iki oyuncunun 8x8 kareli tahtada taşları kurallara göre hareket ettirdiği strateji oyunudur.","zeka, oyun"],
+["Günlük Hayat","🧠","Eleştirel Düşünme","Eleştirel düşünme iddiaları kanıtlar, varsayımlar ve mantıksal bağlantılar açısından değerlendirme becerisidir.","mantık, bilgi"]
+];
+const quizzes=[
+["Dünya'nın doğal uydusu hangisidir?",["Mars","Ay","Güneş","Satürn"],1],
+["Türkiye Cumhuriyeti hangi yılda ilan edilmiştir?",["1919","1920","1923","1938"],2],
+["Güneş Sistemi'nin merkezinde ne bulunur?",["Dünya","Mars","Güneş","Ay"],2],
+["DNA en çok hangi alanla ilişkilidir?",["Genetik","Astronomi","Jeoloji","Meteoroloji"],0],
+["Etik temel olarak neyi inceler?",["Gezegenleri","Ahlaki değerlendirmeleri","Bilgisayarları","İklimi"],1]
+];
+let S={fav:[],notes:"",score:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem("YD_WOW")||"{}"))}catch(e){}
+let cat="Tümü";
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("YD_WOW",JSON.stringify(S));stats()}
+function safe(x){return String(x).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function go(id){$(id).scrollIntoView({behavior:"smooth"})}
+function stats(){$("count").textContent=data.length;$("cats").textContent=new Set(data.map(x=>x[0])).size;$("favs").textContent=S.fav.length;$("score").textContent=S.score}
+function chips(){let cs=["Tümü",...new Set(data.map(x=>x[0]))];$("chips").innerHTML=cs.map(c=>`<button class="chip ${cat===c?"on":""}" onclick="cat='${c.replace(/'/g,"\\'")}';chips();render()">${safe(c)}</button>`).join("")}
+function render(){let q=$("search").value.toLocaleLowerCase("tr-TR").trim();let arr=data.map((x,i)=>({x,i})).filter(o=>(cat==="Tümü"||o.x[0]===cat)&&(!q||o.x.join(" ").toLocaleLowerCase("tr-TR").includes(q)));$("grid").innerHTML=arr.length?arr.map(o=>`<article class="topic"><div class="visual">${o.x[1]}</div><div class="body"><small>${safe(o.x[0])}</small><h3>${safe(o.x[2])}</h3><p>${safe(o.x[3])}</p><div style="color:#7188a2;font-size:12px">#${safe(o.x[4])}</div><div class="row"><button class="open" onclick="topic(${o.i})">Keşfet</button><button class="heart" onclick="fav(${o.i})">${S.fav.includes(o.i)?"★":"☆"}</button></div></div></article>`).join(""):`<div style="grid-column:1/-1;text-align:center;padding:30px;color:#9eafc4">Aradığın konu bulunamadı.</div>`}
+function topic(i){let x=data[i];$("modalBody").innerHTML=`<div style="font-size:65px">${x[1]}</div><small style="color:#8499b0">${safe(x[0])}</small><h2>${safe(x[2])}</h2><p style="color:#aab8c8;line-height:1.8">${safe(x[3])}</p><p style="color:#7890a8;margin-top:14px">🏷️ ${safe(x[4])}</p><div class="btns"><button class="primary" onclick="fav(${i});topic(${i})">${S.fav.includes(i)?"★ Favoriden Çıkar":"☆ Favoriye Ekle"}</button><button class="ghost" onclick="closeModal();$('q').value='${safe(x[2])}';go('ai');ask()">🤖 AI ile genişlet</button></div>`;openModal()}
+function fav(i){let n=S.fav.indexOf(i);n<0?S.fav.push(i):S.fav.splice(n,1);save();render();if($("modal").classList.contains("show"))topic(i)}
+function favorites(){let a=S.fav.map(i=>data[i]).filter(Boolean);$("modalBody").innerHTML=`<h2>⭐ Favoriler</h2><p style="color:#9eafc4">Kaydettiğin konular.</p>`+(a.length?a.map(x=>{let i=data.indexOf(x);return `<button class="choice" onclick="topic(${i})">${x[1]} <b>${safe(x[2])}</b><br><small>${safe(x[3])}</small></button>`}).join(""):"<p style='margin-top:18px;color:#9eafc4'>Henüz favori yok.</p>");openModal()}
+function notes(){$("modalBody").innerHTML=`<h2>📝 Yaşayan Notlar</h2><p style="color:#9eafc4">Notların bu tarayıcıda saklanır.</p><textarea id="notesArea" class="note">${safe(S.notes)}</textarea><button class="primary" style="margin-top:12px" onclick="S.notes=$('notesArea').value;save();closeModal()">💾 Kaydet</button>`;openModal()}
+function ask(){let q=$("q").value.trim().toLocaleLowerCase("tr-TR"),a=$("answer");if(!q){a.textContent="Önce bir soru yaz.";return}let words=q.split(/\s+/).filter(w=>w.length>2);let r=data.map((x,i)=>({x,i,n:words.filter(w=>x.join(" ").toLocaleLowerCase("tr-TR").includes(w)).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n).slice(0,4);a.innerHTML=r.length?`<b>🤖 En yakın bilgi alanları:</b><br><br>`+r.map(o=>`<div style="padding:10px 0;border-bottom:1px solid #203650"><b>${o.x[1]} ${safe(o.x[2])}</b><br><span style="color:#9eafc4">${safe(o.x[3])}</span><br><button class="ghost" style="margin-top:8px;padding:8px 11px" onclick="topic(${o.i})">Konuyu aç</button></div>`).join(""):"Bu MVP'nin yerel bilgi kütüphanesinde yakın sonuç bulamadım. Profesyonel sürümde gerçek AI bağlantısı eklenecek."}
+function previewImage(e){let f=e.target.files[0];if(!f)return;$("fileName").textContent=f.name;$("preview").src=URL.createObjectURL(f);$("preview").style.display="block";$("imageResult").innerHTML=`<b>📸 Görsel hazır.</b><br><span style="color:#9eafc4">Bu MVP'de görseli tarayıcıda görüntüleyebiliyoruz. Profesyonel sürümde görüntü AI'ya gönderilerek içeriği analiz ettirilecek.</span>`}
+function voice(){if(!("webkitSpeechRecognition" in window||"SpeechRecognition" in window)){alert("Bu tarayıcı sesli tanımayı desteklemiyor.");return}let R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R();r.lang="tr-TR";r.onresult=e=>{$("q").value=e.results[0][0].transcript;go("ai");ask()};r.start()}
+let qi=0,qs=0;
+function quiz(){qi=0;qs=0;showQ();openModal()}
+function showQ(){let q=quizzes[qi];$("modalBody").innerHTML=`<small style="color:#8399b1">🧠 ${qi+1}/${quizzes.length}</small><h2>${safe(q[0])}</h2>`+q[1].map((x,i)=>`<button class="choice" onclick="answer(${i})">${safe(x)}</button>`).join("")}
+function answer(i){let q=quizzes[qi];if(i===q[2]){qs++;S.score++;}qi++;if(qi<quizzes.length)showQ();else{save();$("modalBody").innerHTML=`<div style="text-align:center;padding:25px"><div style="font-size:70px">🎉</div><h2>Quiz bitti!</h2><p style="color:#9eafc4">Skorun: <b>${qs}/${quizzes.length}</b></p><button class="primary" style="margin-top:15px" onclick="closeModal()">Tamam</button></div>`}}
+function openModal(){$("modal").classList.add("show")}function closeModal(){$("modal").classList.remove("show")}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+$("imageInput").addEventListener("click",e=>e.stopPropagation());
+chips();render();stats();
+</script>
+<script>
+/* ==========================================
+   YAŞAYAN DEFTER — AKILLI MOTOR V1
+   OpenAI / API gerektirmez.
+   ========================================== */
+
+const YD_ENGINE = {
+    version: "1.0",
+
+    // Kullanıcının söylediği ifadeden niyet çıkarmaya çalışır.
+    detectIntent(text) {
+        const t = text.toLocaleLowerCase("tr-TR");
+
+        if (
+            t.includes("quiz") ||
+            t.includes("test") ||
+            t.includes("soru sor")
+        ) return "quiz";
+
+        if (
+            t.includes("notlarım") ||
+            t.includes("notlarımı") ||
+            t.includes("daha önce yaz") ||
+            t.includes("hatırlıyor") ||
+            t.includes("hatırla")
+        ) return "memory";
+
+        if (
+            t.includes("nedir") ||
+            t.includes("ne demek") ||
+            t.includes("anlat") ||
+            t.includes("açıkla") ||
+            t.includes("bilgi ver")
+        ) return "explain";
+
+        if (
+            t.includes("kaydet") ||
+            t.includes("not al") ||
+            t.includes("hatırla")
+        ) return "save";
+
+        if (
+            t.includes("özetle") ||
+            t.includes("özet")
+        ) return "summary";
+
+        return "search";
+    },
+
+    // Soru içinden gereksiz kelimeleri çıkarır.
+    cleanText(text) {
+        return text
+            .toLocaleLowerCase("tr-TR")
+            .replace(/[.,!?;:()[\]{}]/g, " ")
+            .split(/\s+/)
+            .filter(w =>
+                w.length > 2 &&
+                ![
+                    "nedir","nedirler","ne","demek","bana",
+                    "bir","bana","hakkında","ilgili","olan",
+                    "olanı","anlat","açıkla","ver","eder",
+                    "et","mi","mı","mu","mü","ile","için",
+                    "nasıl","hangi","şey","çok","daha"
+                ].includes(w)
+            );
+    },
+
+    // Bilgi kütüphanesinde daha akıllı eşleştirme.
+    search(text) {
+        const words = this.cleanText(text);
+
+        const results = data.map((item, index) => {
+            const full = item.join(" ").toLocaleLowerCase("tr-TR");
+
+            let score = 0;
+
+            words.forEach(word => {
+                if (full.includes(word)) score += 2;
+
+                // Başlık eşleşmesine ekstra önem
+                if (
+                    item[2]
+                        .toLocaleLowerCase("tr-TR")
+                        .includes(word)
+                ) {
+                    score += 5;
+                }
+
+                // Etiket eşleşmesine ekstra önem
+                if (
+                    item[4]
+                        .toLocaleLowerCase("tr-TR")
+                        .includes(word)
+                ) {
+                    score += 3;
+                }
+            });
+
+            return { item, index, score };
+        });
+
+        return results
+            .filter(x => x.score > 0)
+            .sort((a,b) => b.score - a.score)
+            .slice(0,5);
+    },
+
+    // Kullanıcının notlarını da hafızaya dahil eder.
+    memorySearch(text) {
+        const notes = S.notes || "";
+
+        if (!notes.trim()) return null;
+
+        const words = this.cleanText(text);
+
+        const matched = words.filter(w =>
+            notes.toLocaleLowerCase("tr-TR").includes(w)
+        );
+
+        return {
+            found: matched.length > 0,
+            matches: matched,
+            notes
+        };
+    },
+
+    answer(text) {
+        const intent = this.detectIntent(text);
+        const results = this.search(text);
+        const memory = this.memorySearch(text);
+
+        return {
+            intent,
+            results,
+            memory
+        };
+    }
+};
+
+
+/* ==========================================
+   AKILLI SORU-CEVAP
+   ========================================== */
+
+function smartAsk() {
+
+    const input = $("q");
+    const answerBox = $("answer");
+
+    const question = input.value.trim();
+
+    if (!question) {
+        answerBox.innerHTML =
+            "✨ Önce bana bir şey yaz.";
+        return;
+    }
+
+    const result = YD_ENGINE.answer(question);
+
+    /* QUIZ */
+    if (result.intent === "quiz") {
+
+        answerBox.innerHTML = `
+            <b>🧠 Quiz modu hazır.</b>
+            <p style="color:#9eafc4">
+            Bilgi evrenindeki konularından sana soru hazırlayabiliriz.
+            </p>
+            <button class="primary"
+                onclick="closeModal();quiz()">
+                🧠 Quiz'i Başlat
+            </button>
+        `;
+
+        return;
+    }
+
+
+    /* HAFIZA */
+    if (result.intent === "memory") {
+
+        if (!result.memory) {
+
+            answerBox.innerHTML = `
+                <b>🧠 Hafızanda henüz kayıt yok.</b>
+                <p style="color:#9eafc4">
+                Yaşayan Notlar'a bir şeyler kaydettiğinde
+                onları daha sonra bulabilirim.
+                </p>
+            `;
+
+            return;
+        }
+
+        if (result.memory.found) {
+
+            answerBox.innerHTML = `
+                <b>🧠 Notlarında bunu buldum.</b>
+
+                <div style="
+                    margin-top:12px;
+                    padding:14px;
+                    border-radius:12px;
+                    background:#101d31;
+                    border:1px solid #294361;
+                    color:#b9c9dc;
+                    white-space:pre-wrap;
+                ">
+                    ${safe(result.memory.notes)}
+                </div>
+            `;
+
+        } else {
+
+            answerBox.innerHTML = `
+                <b>🔎 Notlarında doğrudan eşleşme bulamadım.</b>
+                <p style="color:#9eafc4">
+                Ama istersen Bilgi Evreni'nde de arayabilirim.
+                </p>
+            `;
+        }
+
+        return;
+    }
+
+
+    /* KONU AÇIKLAMA */
+    if (
+        result.intent === "explain" &&
+        result.results.length
+    ) {
+
+        const best = result.results[0];
+
+        answerBox.innerHTML = `
+            <div style="font-size:28px">
+                ${best.item[1]}
+            </div>
+
+            <small style="color:#8298b1">
+                ${safe(best.item[0])}
+            </small>
+
+            <h3 style="margin-bottom:8px">
+                ${safe(best.item[2])}
+            </h3>
+
+            <p style="
+                color:#b9c7d7;
+                line-height:1.75;
+            ">
+                ${safe(best.item[3])}
+            </p>
+
+            <button
+                class="primary"
+                onclick="topic(${best.index})">
+                📖 Konuyu Aç
+            </button>
+        `;
+
+        return;
+    }
+
+
+    /* GENEL ARAMA */
+
+    if (result.results.length) {
+
+        answerBox.innerHTML = `
+            <b>🧠 Yaşayan Defter şunları buldu:</b>
+            <br><br>
+
+            ${result.results.map(r => `
+                <div style="
+                    padding:12px 0;
+                    border-bottom:1px solid #203650;
+                ">
+
+                    <div style="font-size:18px">
+                        ${r.item[1]}
+                        <b>${safe(r.item[2])}</b>
+                    </div>
+
+                    <div style="
+                        color:#9eafc4;
+                        margin-top:5px;
+                        line-height:1.5;
+                    ">
+                        ${safe(r.item[3])}
+                    </div>
+
+                    <button
+                        class="ghost"
+                        style="margin-top:9px;padding:8px 11px"
+                        onclick="topic(${r.index})">
+                        Konuyu Aç
+                    </button>
+
+                </div>
+            `).join("")}
+        `;
+
+        return;
+    }
+
+
+    /* HİÇBİR ŞEY BULAMAZSA */
+
+    answerBox.innerHTML = `
+        <b>🤔 Bunu henüz bilgi kütüphanemde bulamadım.</b>
+
+        <p style="color:#9eafc4;line-height:1.6">
+        Ama bu önemli bir özellik:
+        Yaşayan Defter'in bilgi evrenini büyüttükçe
+        bu sistemin cevap verebildiği alan da büyüyecek.
+        </p>
+
+        <button class="ghost"
+            onclick="notes()">
+            📝 Bunu Yaşayan Notlara Kaydet
+        </button>
+    `;
+}
+
+
+/* Eski ask() yerine akıllı motoru kullan */
+function ask() {
+    smartAsk();
+}
+
+</script>
+</body>
+</html>

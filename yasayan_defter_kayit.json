@@ -1,0 +1,1514 @@
+import tkinter as tk
+from tkinter import ttk
+import json
+import os
+import random
+
+# ============================================================
+# YAŞAYAN DEFTER 3.0
+# ============================================================
+
+APP_NAME = "Yaşayan Defter 3.0"
+SAVE_FILE = "yasayan_defter_kayit.json"
+
+LIGHT = {
+    "bg": "#F4F7FB",
+    "card": "#FFFFFF",
+    "text": "#172033",
+    "muted": "#667085",
+    "accent": "#6C63FF",
+    "green": "#16A34A",
+    "red": "#DC2626",
+    "gold": "#F59E0B",
+    "blue": "#2563EB",
+    "border": "#D0D5DD"
+}
+
+DARK = {
+    "bg": "#0F172A",
+    "card": "#1E293B",
+    "text": "#F8FAFC",
+    "muted": "#94A3B8",
+    "accent": "#8B7CFF",
+    "green": "#22C55E",
+    "red": "#F87171",
+    "gold": "#FBBF24",
+    "blue": "#60A5FA",
+    "border": "#334155"
+}
+
+tema = LIGHT
+dark_mode = False
+
+puan = 0
+dogru = 0
+yanlis = 0
+seri = 0
+en_uzun_seri = 0
+sorulan = 0
+rozetler = []
+aktif_konu = None
+aktif_soru = None
+
+root = tk.Tk()
+root.title(APP_NAME)
+root.geometry("1150x780")
+root.minsize(950, 650)
+
+
+# ============================================================
+# KONU KÜTÜPHANESİ
+# ============================================================
+
+KONULAR = {
+
+    "Fotosentez": {
+        "kategori": "Biyoloji",
+        "emoji": "🌱",
+        "aciklama": "Bitkiler ışık enerjisini kullanarak karbondioksit ve sudan besin üretir. Bu süreçte oksijen açığa çıkar.",
+        "anahtar": ["fotosentez", "bitki", "klorofil", "yaprak"],
+        "sorular": [
+            {
+                "soru": "Fotosentez için bitkiler hangi enerji kaynağını kullanır?",
+                "secenekler": ["Güneş ışığı", "Rüzgâr", "Ses", "Manyetik enerji"],
+                "dogru": 0
+            },
+            {
+                "soru": "Fotosentez sırasında hangi gaz açığa çıkar?",
+                "secenekler": ["Azot", "Oksijen", "Helyum", "Hidrojen"],
+                "dogru": 1
+            }
+        ]
+    },
+
+    "DNA": {
+        "kategori": "Biyoloji",
+        "emoji": "🧬",
+        "aciklama": "DNA, canlıların kalıtsal bilgilerini taşıyan moleküldür.",
+        "anahtar": ["dna", "gen", "kalıtsal", "kalıtım"],
+        "sorular": [
+            {
+                "soru": "DNA'nın temel görevi nedir?",
+                "secenekler": [
+                    "Kalıtsal bilgiyi taşımak",
+                    "Ses üretmek",
+                    "Işık üretmek",
+                    "Sıcaklık ölçmek"
+                ],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Hücre": {
+        "kategori": "Biyoloji",
+        "emoji": "🔬",
+        "aciklama": "Hücre, canlıların temel yapı ve görev birimidir.",
+        "anahtar": ["hücre", "sitoplazma", "çekirdek"],
+        "sorular": [
+            {
+                "soru": "Canlıların temel yapı ve görev birimi nedir?",
+                "secenekler": ["Hücre", "Atom", "Gezegen", "Kaya"],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Mitoz": {
+        "kategori": "Biyoloji",
+        "emoji": "🧬",
+        "aciklama": "Mitoz bölünmede bir hücreden genetik olarak aynı iki yavru hücre oluşur.",
+        "anahtar": ["mitoz", "bölünme"],
+        "sorular": [
+            {
+                "soru": "Mitoz sonucunda kaç yavru hücre oluşur?",
+                "secenekler": ["1", "2", "3", "4"],
+                "dogru": 1
+            }
+        ]
+    },
+
+    "Kesirler": {
+        "kategori": "Matematik",
+        "emoji": "🔢",
+        "aciklama": "Kesirler, bir bütünün eş parçalarından kaç tanesinin alındığını ifade eder.",
+        "anahtar": ["kesir", "kesirler", "pay", "payda"],
+        "sorular": [
+            {
+                "soru": "1/2 hangi değere eşittir?",
+                "secenekler": ["0,5", "1,5", "2", "5"],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Yüzde": {
+        "kategori": "Matematik",
+        "emoji": "📊",
+        "aciklama": "Yüzde, bir miktarı 100 üzerinden ifade etme yöntemidir.",
+        "anahtar": ["yüzde", "%", "oran"],
+        "sorular": [
+            {
+                "soru": "50'nin %10'u kaçtır?",
+                "secenekler": ["5", "10", "15", "50"],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Üçgen": {
+        "kategori": "Matematik",
+        "emoji": "📐",
+        "aciklama": "Üçgenin üç kenarı vardır. İç açıları toplamı 180 derecedir.",
+        "anahtar": ["üçgen", "geometri", "açı"],
+        "sorular": [
+            {
+                "soru": "Bir üçgenin iç açıları toplamı kaç derecedir?",
+                "secenekler": ["90°", "180°", "270°", "360°"],
+                "dogru": 1
+            }
+        ]
+    },
+
+    "Kuvvet": {
+        "kategori": "Fizik",
+        "emoji": "⚡",
+        "aciklama": "Kuvvet, cisimlerin hareketini veya şeklini değiştirebilen itme ya da çekme etkisidir.",
+        "anahtar": ["kuvvet", "itme", "çekme"],
+        "sorular": [
+            {
+                "soru": "Kuvvet aşağıdakilerden hangisini değiştirebilir?",
+                "secenekler": [
+                    "Bir cismin hareketini",
+                    "Alfabenin sırasını",
+                    "Bir ülkenin başkentini",
+                    "Bir gezegenin adını"
+                ],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Enerji": {
+        "kategori": "Fizik",
+        "emoji": "⚡",
+        "aciklama": "Enerji, iş yapabilme yeteneğidir. Kinetik ve potansiyel gibi farklı türleri vardır.",
+        "anahtar": ["enerji", "kinetik", "potansiyel"],
+        "sorular": [
+            {
+                "soru": "Hareket eden bir cismin sahip olduğu enerji hangisidir?",
+                "secenekler": [
+                    "Kinetik enerji",
+                    "Kimyasal enerji",
+                    "Nükleer enerji",
+                    "Manyetik enerji"
+                ],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Atom": {
+        "kategori": "Kimya",
+        "emoji": "⚛️",
+        "aciklama": "Atom; proton, nötron ve elektronlardan oluşan maddenin temel yapı taşlarından biridir.",
+        "anahtar": ["atom", "proton", "nötron", "elektron"],
+        "sorular": [
+            {
+                "soru": "Atomun merkezinde hangi bölüm bulunur?",
+                "secenekler": ["Çekirdek", "Atmosfer", "Okyanus", "Bulut"],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Element": {
+        "kategori": "Kimya",
+        "emoji": "🧪",
+        "aciklama": "Element, aynı tür atomlardan oluşan saf maddedir.",
+        "anahtar": ["element", "periyodik"],
+        "sorular": [
+            {
+                "soru": "Aşağıdakilerden hangisi bir elementtir?",
+                "secenekler": ["Oksijen", "Hava", "Toprak", "Tuzlu su"],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Dünya": {
+        "kategori": "Uzay",
+        "emoji": "🌍",
+        "aciklama": "Dünya, Güneş Sistemi'ndeki bir gezegendir. Güneş'in etrafında dolanır.",
+        "anahtar": ["dünya", "gezegen", "dolanım"],
+        "sorular": [
+            {
+                "soru": "Dünya'nın Güneş etrafındaki bir dolanımı yaklaşık ne kadar sürer?",
+                "secenekler": ["24 saat", "30 gün", "365,25 gün", "10 yıl"],
+                "dogru": 2
+            }
+        ]
+    },
+
+    "Güneş": {
+        "kategori": "Uzay",
+        "emoji": "☀️",
+        "aciklama": "Güneş, Güneş Sistemi'nin merkezindeki yıldızdır. Dünya'ya ışık ve ısı sağlar.",
+        "anahtar": ["güneş", "yıldız"],
+        "sorular": [
+            {
+                "soru": "Güneş nedir?",
+                "secenekler": ["Bir yıldız", "Bir gezegen", "Bir uydu", "Bir asteroid"],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Ay": {
+        "kategori": "Uzay",
+        "emoji": "🌙",
+        "aciklama": "Ay, Dünya'nın doğal uydusudur.",
+        "anahtar": ["ay", "uydu"],
+        "sorular": [
+            {
+                "soru": "Ay nedir?",
+                "secenekler": [
+                    "Dünya'nın doğal uydusu",
+                    "Bir yıldız",
+                    "Bir galaksi",
+                    "Bir gezegen"
+                ],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "İklim": {
+        "kategori": "Coğrafya",
+        "emoji": "🌦️",
+        "aciklama": "İklim, bir bölgede uzun yıllar boyunca gözlenen hava koşullarının genel özellikleridir.",
+        "anahtar": ["iklim", "hava durumu", "coğrafya"],
+        "sorular": [
+            {
+                "soru": "İklim neyi ifade eder?",
+                "secenekler": [
+                    "Uzun süreli hava koşullarını",
+                    "Bir günlük hava durumunu",
+                    "Bir ülkenin para birimini",
+                    "Bir dağın yüksekliğini"
+                ],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Tarih": {
+        "kategori": "Tarih",
+        "emoji": "🏛️",
+        "aciklama": "Tarih, geçmişte yaşamış insanların ve toplumların faaliyetlerini inceler.",
+        "anahtar": ["tarih", "geçmiş", "osmanlı", "cumhuriyet", "savaş"],
+        "sorular": [
+            {
+                "soru": "Tarih temel olarak neyi inceler?",
+                "secenekler": [
+                    "Geçmişteki olayları",
+                    "Gelecekteki hava durumunu",
+                    "Gezegenlerin sıcaklığını",
+                    "Atomların kütlesini"
+                ],
+                "dogru": 0
+            }
+        ]
+    },
+
+    "Python": {
+        "kategori": "Bilgisayar",
+        "emoji": "💻",
+        "aciklama": "Python, okunabilirliği yüksek, genel amaçlı bir programlama dilidir.",
+        "anahtar": ["python", "programlama", "kod", "kodlama"],
+        "sorular": [
+            {
+                "soru": "Python nedir?",
+                "secenekler": [
+                    "Bir programlama dili",
+                    "Bir gezegen",
+                    "Bir element",
+                    "Bir okyanus"
+                ],
+                "dogru": 0
+            }
+        ]
+    }
+}
+
+
+# ============================================================
+# KAYIT SİSTEMİ
+# ============================================================
+
+def kaydet():
+    veri = {
+        "puan": puan,
+        "dogru": dogru,
+        "yanlis": yanlis,
+        "seri": seri,
+        "en_uzun_seri": en_uzun_seri,
+        "sorulan": sorulan,
+        "rozetler": rozetler,
+        "dark_mode": dark_mode
+    }
+
+    try:
+        with open(SAVE_FILE, "w", encoding="utf-8") as f:
+            json.dump(veri, f, ensure_ascii=False, indent=4)
+    except Exception:
+        pass
+
+
+def yukle():
+    global puan, dogru, yanlis, seri
+    global en_uzun_seri, sorulan, rozetler, dark_mode, tema
+
+    if not os.path.exists(SAVE_FILE):
+        return
+
+    try:
+        with open(SAVE_FILE, "r", encoding="utf-8") as f:
+            veri = json.load(f)
+
+        puan = veri.get("puan", 0)
+        dogru = veri.get("dogru", 0)
+        yanlis = veri.get("yanlis", 0)
+        seri = veri.get("seri", 0)
+        en_uzun_seri = veri.get("en_uzun_seri", 0)
+        sorulan = veri.get("sorulan", 0)
+        rozetler = veri.get("rozetler", [])
+        dark_mode = veri.get("dark_mode", False)
+
+        tema = DARK if dark_mode else LIGHT
+
+    except Exception:
+        pass
+
+
+# ============================================================
+# ROZETLER
+# ============================================================
+
+def rozetleri_guncelle():
+    yeni = []
+
+    if dogru >= 1:
+        yeni.append("🌱 İlk Doğru")
+
+    if dogru >= 5:
+        yeni.append("⭐ 5 Doğru")
+
+    if dogru >= 10:
+        yeni.append("🏅 Bilgi Avcısı")
+
+    if puan >= 100:
+        yeni.append("💯 100 Puan")
+
+    if seri >= 3:
+        yeni.append("🔥 3'lü Seri")
+
+    if en_uzun_seri >= 5:
+        yeni.append("🚀 Seri Ustası")
+
+    for r in yeni:
+        if r not in rozetler:
+            rozetler.append(r)
+
+
+def seviye():
+    return (puan // 100) + 1
+
+
+# ============================================================
+# GENEL YARDIMCILAR
+# ============================================================
+
+def temizle():
+    for widget in root.winfo_children():
+        widget.destroy()
+
+
+def buton(parent, text, command, bg=None, width=None):
+    return tk.Button(
+        parent,
+        text=text,
+        command=command,
+        font=("Arial", 11, "bold"),
+        bg=bg or tema["accent"],
+        fg="white",
+        activebackground=bg or tema["accent"],
+        activeforeground="white",
+        relief="flat",
+        cursor="hand2",
+        padx=15,
+        pady=9,
+        width=width
+    )
+
+
+# ============================================================
+# GÖRSEL ÇİZİM
+# ============================================================
+
+def gorsel_ciz(canvas, bilgi):
+    canvas.delete("all")
+    canvas.configure(bg=tema["card"])
+
+    kategori = bilgi["kategori"]
+
+    if kategori == "Biyoloji":
+        canvas.create_oval(
+            60, 50, 145, 135,
+            fill="#FFD43B",
+            outline="#F59E0B",
+            width=3
+        )
+
+        canvas.create_text(
+            102, 92,
+            text="☀️",
+            font=("Arial", 35)
+        )
+
+        canvas.create_oval(
+            285, 100, 525, 260,
+            fill="#86EFAC",
+            outline="#16A34A",
+            width=3
+        )
+
+        canvas.create_text(
+            405, 180,
+            text="🌿",
+            font=("Arial", 55)
+        )
+
+        canvas.create_line(
+            145, 90, 285, 145,
+            arrow=tk.LAST,
+            width=4
+        )
+
+        canvas.create_line(
+            285, 230, 170, 305,
+            arrow=tk.LAST,
+            width=4
+        )
+
+        canvas.create_line(
+            525, 160, 680, 100,
+            arrow=tk.LAST,
+            width=4
+        )
+
+        canvas.create_text(
+            105, 330,
+            text="Işık",
+            fill=tema["text"],
+            font=("Arial", 14, "bold")
+        )
+
+        canvas.create_text(
+            170, 315,
+            text="Su + CO₂",
+            fill=tema["text"],
+            font=("Arial", 14, "bold")
+        )
+
+        canvas.create_text(
+            710, 90,
+            text="Besin + O₂",
+            fill=tema["text"],
+            font=("Arial", 14, "bold")
+        )
+
+    elif kategori == "Matematik":
+        canvas.create_polygon(
+            250, 320,
+            410, 65,
+            570, 320,
+            fill="#E0E7FF",
+            outline="#6366F1",
+            width=4
+        )
+
+        canvas.create_line(
+            410, 65, 410, 320,
+            fill="#EF4444",
+            width=3
+        )
+
+        canvas.create_text(
+            410, 370,
+            text="📐 Şekil • Açı • Ölçü",
+            fill=tema["text"],
+            font=("Arial", 18, "bold")
+        )
+
+    elif kategori == "Fizik":
+        canvas.create_rectangle(
+            330, 135, 510, 275,
+            fill="#93C5FD",
+            outline="#2563EB",
+            width=4
+        )
+
+        canvas.create_text(
+            420, 205,
+            text="📦",
+            font=("Arial", 45)
+        )
+
+        canvas.create_line(
+            120, 205, 325, 205,
+            fill="#EF4444",
+            arrow=tk.LAST,
+            width=6
+        )
+
+        canvas.create_text(
+            205, 160,
+            text="Kuvvet →",
+            fill=tema["text"],
+            font=("Arial", 17, "bold")
+        )
+
+    elif kategori == "Kimya":
+        canvas.create_oval(
+            350, 145, 480, 275,
+            fill="#FB923C",
+            outline="#EA580C",
+            width=4
+        )
+
+        canvas.create_text(
+            415, 210,
+            text="ÇEKİRDEK",
+            font=("Arial", 12, "bold")
+        )
+
+        canvas.create_oval(
+            210, 75, 620, 350,
+            outline="#6366F1",
+            width=3
+        )
+
+        canvas.create_oval(
+            265, 50, 565, 375,
+            outline="#8B5CF6",
+            width=3
+        )
+
+        for x, y in [
+            (220, 210),
+            (610, 210),
+            (415, 70),
+            (415, 355)
+        ]:
+            canvas.create_oval(
+                x - 9, y - 9,
+                x + 9, y + 9,
+                fill="#2563EB",
+                outline=""
+            )
+
+    elif kategori == "Uzay":
+        canvas.create_oval(
+            300, 115, 470, 285,
+            fill="#FFD43B",
+            outline="#F59E0B",
+            width=4
+        )
+
+        canvas.create_text(
+            385, 200,
+            text="☀️",
+            font=("Arial", 60)
+        )
+
+        canvas.create_oval(
+            120, 40, 650, 380,
+            outline="#94A3B8",
+            width=2
+        )
+
+        canvas.create_oval(
+            575, 185, 625, 235,
+            fill="#60A5FA",
+            outline="#2563EB",
+            width=2
+        )
+
+        canvas.create_text(
+            600, 210,
+            text="🌍",
+            font=("Arial", 20)
+        )
+
+        canvas.create_text(
+            400, 425,
+            text="Güneş Sistemi • Yörünge",
+            fill=tema["text"],
+            font=("Arial", 18, "bold")
+        )
+
+    elif kategori == "Coğrafya":
+        canvas.create_oval(
+            280, 70, 520, 310,
+            fill="#60A5FA",
+            outline="#2563EB",
+            width=4
+        )
+
+        canvas.create_arc(
+            315, 105, 485, 275,
+            start=20,
+            extent=120,
+            fill="#22C55E",
+            outline=""
+        )
+
+        canvas.create_text(
+            400, 365,
+            text="🌍 Dünya • İklim • Harita",
+            fill=tema["text"],
+            font=("Arial", 18, "bold")
+        )
+
+    elif kategori == "Tarih":
+        canvas.create_polygon(
+            220, 165,
+            600, 165,
+            410, 65,
+            fill="#D1D5DB",
+            outline="#6B7280",
+            width=3
+        )
+
+        for x in [270, 340, 410, 480]:
+            canvas.create_rectangle(
+                x, 165, x + 35, 350,
+                fill="#F3F4F6",
+                outline="#6B7280",
+                width=2
+            )
+
+        canvas.create_text(
+            410, 400,
+            text="🏛️ Geçmiş • Uygarlık • Olay",
+            fill=tema["text"],
+            font=("Arial", 18, "bold")
+        )
+
+    elif kategori == "Bilgisayar":
+        canvas.create_rectangle(
+            210, 75, 690, 350,
+            fill="#111827",
+            outline="#64748B",
+            width=4
+        )
+
+        canvas.create_text(
+            450, 205,
+            text=">>> print('Merhaba')",
+            fill="#4ADE80",
+            font=("Courier", 20, "bold")
+        )
+
+        canvas.create_rectangle(
+            390, 350, 510, 390,
+            fill="#9CA3AF",
+            outline=""
+        )
+
+        canvas.create_text(
+            450, 430,
+            text="💻 Kod • Algoritma • Program",
+            fill=tema["text"],
+            font=("Arial", 18, "bold")
+        )
+
+
+# ============================================================
+# GİRİŞ EKRANI
+# ============================================================
+
+def giris():
+    temizle()
+    root.configure(bg=tema["bg"])
+
+    merkez = tk.Frame(
+        root,
+        bg=tema["bg"]
+    )
+    merkez.place(
+        relx=0.5,
+        rely=0.5,
+        anchor="center"
+    )
+
+    tk.Label(
+        merkez,
+        text="📖",
+        font=("Arial", 70),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack()
+
+    tk.Label(
+        merkez,
+        text="YAŞAYAN DEFTER",
+        font=("Arial", 38, "bold"),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack()
+
+    tk.Label(
+        merkez,
+        text="Merak et. Yaz. Keşfet. Öğren.",
+        font=("Arial", 18),
+        bg=tema["bg"],
+        fg=tema["muted"]
+    ).pack(pady=8)
+
+    tk.Label(
+        merkez,
+        text="🧠 Konuyu anla   •   🖼️ Görselleştir   •   📝 Kendini test et",
+        font=("Arial", 12),
+        bg=tema["bg"],
+        fg=tema["muted"]
+    ).pack(pady=15)
+
+    buton(
+        merkez,
+        "🚀  BAŞLA",
+        ana_ekran
+    ).pack(pady=15)
+
+    tk.Label(
+        merkez,
+        text=f"Seviye {seviye()}  •  🏆 {puan} puan",
+        font=("Arial", 11, "bold"),
+        bg=tema["bg"],
+        fg=tema["gold"]
+    ).pack()
+
+
+# ============================================================
+# ANA EKRAN
+# ============================================================
+
+def ana_ekran():
+    global aktif_konu, aktif_soru
+
+    aktif_konu = None
+    aktif_soru = None
+
+    temizle()
+    root.configure(bg=tema["bg"])
+
+    # --------------------------------------------------------
+    # ÜST BAR
+    # --------------------------------------------------------
+
+    ust = tk.Frame(
+        root,
+        bg=tema["bg"]
+    )
+    ust.pack(
+        fill="x",
+        padx=30,
+        pady=15
+    )
+
+    tk.Label(
+        ust,
+        text="📖 Yaşayan Defter",
+        font=("Arial", 22, "bold"),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack(side="left")
+
+    bilgi = tk.Label(
+        ust,
+        text=f"⭐ Seviye {seviye()}   🏆 {puan}   🔥 {seri}",
+        font=("Arial", 11, "bold"),
+        bg=tema["bg"],
+        fg=tema["gold"]
+    )
+    bilgi.pack(side="right")
+
+    # --------------------------------------------------------
+    # ANA ALAN
+    # --------------------------------------------------------
+
+    ana = tk.Frame(
+        root,
+        bg=tema["bg"]
+    )
+    ana.pack(
+        fill="both",
+        expand=True,
+        padx=30,
+        pady=5
+    )
+
+    sol = tk.Frame(
+        ana,
+        bg=tema["bg"]
+    )
+    sol.pack(
+        side="left",
+        fill="both",
+        expand=True,
+        padx=(0, 12)
+    )
+
+    sag = tk.Frame(
+        ana,
+        bg=tema["card"],
+        highlightbackground=tema["border"],
+        highlightthickness=1
+    )
+    sag.pack(
+        side="right",
+        fill="both",
+        expand=True,
+        padx=(12, 0)
+    )
+
+    tk.Label(
+        sol,
+        text="Bugün ne öğrenmek istersin?",
+        font=("Arial", 23, "bold"),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack(anchor="w")
+
+    tk.Label(
+        sol,
+        text="Konunu yaz; Yaşayan Defter onu tanısın,\n"
+             "açıklasın, görselleştirsin ve soru hazırlasın.",
+        font=("Arial", 11),
+        bg=tema["bg"],
+        fg=tema["muted"],
+        justify="left"
+    ).pack(anchor="w", pady=(5, 12))
+
+    metin = tk.Text(
+        sol,
+        height=5,
+        font=("Arial", 13),
+        wrap="word",
+        relief="flat",
+        padx=12,
+        pady=12
+    )
+    metin.pack(fill="x")
+
+    sonuc = tk.Label(
+        sol,
+        text="",
+        font=("Arial", 11),
+        bg=tema["bg"],
+        fg=tema["text"],
+        wraplength=500,
+        justify="left"
+    )
+    sonuc.pack(anchor="w", pady=10)
+
+    # --------------------------------------------------------
+    # GÖRSEL ALANI
+    # --------------------------------------------------------
+
+    canvas = tk.Canvas(
+        sag,
+        width=520,
+        height=470,
+        bg=tema["card"],
+        highlightthickness=0
+    )
+    canvas.pack(
+        fill="both",
+        expand=True,
+        padx=10,
+        pady=5
+    )
+
+    canvas.create_text(
+        260,
+        210,
+        text="🖼️\n\nKonu görselin burada oluşacak.",
+        fill=tema["muted"],
+        font=("Arial", 18),
+        justify="center"
+    )
+
+    kart_baslik = tk.Label(
+        sag,
+        text="📚 Öğrenme Kartı",
+        font=("Arial", 20, "bold"),
+        bg=tema["card"],
+        fg=tema["text"]
+    )
+    kart_baslik.pack()
+
+    kart_aciklama = tk.Label(
+        sag,
+        text="Bir konu seç ve öğrenmeye başla.",
+        font=("Arial", 11),
+        bg=tema["card"],
+        fg=tema["muted"],
+        wraplength=500,
+        justify="center"
+    )
+    kart_aciklama.pack(
+        padx=20,
+        pady=7
+    )
+
+    soru_label = tk.Label(
+        sag,
+        text="",
+        font=("Arial", 12, "bold"),
+        bg=tema["card"],
+        fg=tema["text"],
+        wraplength=500,
+        justify="center"
+    )
+    soru_label.pack()
+
+    cevaplar = tk.Frame(
+        sag,
+        bg=tema["card"]
+    )
+    cevaplar.pack(
+        fill="x",
+        padx=30
+    )
+
+    sonuc_cevap = tk.Label(
+        sag,
+        text="",
+        font=("Arial", 11, "bold"),
+        bg=tema["card"],
+        fg=tema["text"],
+        wraplength=500
+    )
+    sonuc_cevap.pack(pady=5)
+
+    # --------------------------------------------------------
+    # KONU SEÇ
+    # --------------------------------------------------------
+
+    def konu_sec(isim):
+        global aktif_konu, aktif_soru
+
+        aktif_konu = KONULAR[isim]
+        aktif_soru = None
+
+        bilgi = aktif_konu
+
+        kart_baslik.config(
+            text=f"{bilgi['emoji']} {isim}"
+        )
+
+        kart_aciklama.config(
+            text=bilgi["aciklama"]
+        )
+
+        sonuc.config(
+            text=f"✨ Tahmin edilen konu: {bilgi['kategori']}\n\n"
+                 f"{bilgi['aciklama']}"
+        )
+
+        soru_label.config(text="")
+        sonuc_cevap.config(text="")
+
+        for w in cevaplar.winfo_children():
+            w.destroy()
+
+        gorsel_ciz(canvas, bilgi)
+
+    # --------------------------------------------------------
+    # ANALİZ
+    # --------------------------------------------------------
+
+    def analiz():
+        yazi = metin.get(
+            "1.0",
+            tk.END
+        ).lower()
+
+        en_iyi = None
+        en_yuksek = 0
+
+        for isim, bilgi in KONULAR.items():
+            skor = 0
+
+            for kelime in bilgi["anahtar"]:
+                if kelime in yazi:
+                    skor += 1
+
+            if skor > en_yuksek:
+                en_yuksek = skor
+                en_iyi = isim
+
+        if en_iyi:
+            konu_sec(en_iyi)
+
+        else:
+            sonuc.config(
+                text="📚 Tahmin edilen konu: Genel konu\n\n"
+                     "Bu konu için henüz özel bir kartım yok. "
+                     "Biraz daha açıklayıcı yazmayı deneyebilirsin."
+            )
+
+            kart_baslik.config(
+                text="📚 Genel Konu"
+            )
+
+            kart_aciklama.config(
+                text="Konu henüz tanınamadı."
+            )
+
+            canvas.delete("all")
+
+            canvas.create_text(
+                260,
+                220,
+                text="🤔\n\nHenüz tanıyamadım.\n"
+                     "Biraz daha ipucu ver!",
+                fill=tema["muted"],
+                font=("Arial", 20),
+                justify="center"
+            )
+
+    # --------------------------------------------------------
+    # SORU OLUŞTUR
+    # --------------------------------------------------------
+
+    def soru_olustur():
+        global aktif_soru
+
+        if not aktif_konu:
+            sonuc_cevap.config(
+                text="Önce bir konu seçmelisin. 📚",
+                fg=tema["red"]
+            )
+            return
+
+        aktif_soru = random.choice(
+            aktif_konu["sorular"]
+        )
+
+        soru_label.config(
+            text=f"📝 {aktif_soru['soru']}"
+        )
+
+        sonuc_cevap.config(text="")
+
+        for w in cevaplar.winfo_children():
+            w.destroy()
+
+        harfler = ["A", "B", "C", "D"]
+
+        for i, secenek in enumerate(
+            aktif_soru["secenekler"]
+        ):
+
+            def cevapla(index=i):
+                cevap_kontrol(index)
+
+            tk.Button(
+                cevaplar,
+                text=f"{harfler[i]}) {secenek}",
+                command=cevapla,
+                font=("Arial", 10, "bold"),
+                bg=tema["bg"],
+                fg=tema["text"],
+                activebackground=tema["accent"],
+                activeforeground="white",
+                relief="flat",
+                cursor="hand2",
+                pady=7
+            ).pack(
+                fill="x",
+                pady=2
+            )
+
+    # --------------------------------------------------------
+    # CEVAP KONTROL
+    # --------------------------------------------------------
+
+    def cevap_kontrol(index):
+        global puan, dogru, yanlis
+        global seri, en_uzun_seri, sorulan
+
+        if not aktif_soru:
+            return
+
+        sorulan += 1
+
+        if index == aktif_soru["dogru"]:
+
+            dogru += 1
+            seri += 1
+            puan += 10
+
+            if seri > en_uzun_seri:
+                en_uzun_seri = seri
+
+            sonuc_cevap.config(
+                text=f"🎉 DOĞRU!\n"
+                     f"+10 puan   🏆 {puan}\n"
+                     f"🔥 Seri: {seri}",
+                fg=tema["green"]
+            )
+
+        else:
+
+            yanlis += 1
+            seri = 0
+
+            dogru_cevap = aktif_soru[
+                "secenekler"
+            ][aktif_soru["dogru"]]
+
+            sonuc_cevap.config(
+                text=f"❌ Bu sefer olmadı.\n"
+                     f"Doğru cevap: {dogru_cevap}\n"
+                     f"🏆 Puan: {puan}",
+                fg=tema["red"]
+            )
+
+        rozetleri_guncelle()
+        kaydet()
+
+        bilgi.config(
+            text=f"⭐ Seviye {seviye()}   "
+                 f"🏆 {puan}   🔥 {seri}"
+        )
+
+    # --------------------------------------------------------
+    # BUTONLAR
+    # --------------------------------------------------------
+
+    buton_satiri = tk.Frame(
+        sol,
+        bg=tema["bg"]
+    )
+    buton_satiri.pack(
+        fill="x",
+        pady=8
+    )
+
+    buton(
+        buton_satiri,
+        "✨ Analiz Et",
+        analiz
+    ).pack(
+        side="left",
+        padx=(0, 5)
+    )
+
+    buton(
+        buton_satiri,
+        "📝 Soru",
+        soru_olustur,
+        tema["green"]
+    ).pack(
+        side="left",
+        padx=5
+    )
+
+    # --------------------------------------------------------
+    # HIZLI KONU KARTLARI
+    # --------------------------------------------------------
+
+    tk.Label(
+        sol,
+        text="⚡ Hızlı konu seç",
+        font=("Arial", 12, "bold"),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack(
+        anchor="w",
+        pady=(10, 5)
+    )
+
+    hizli = tk.Frame(
+        sol,
+        bg=tema["bg"]
+    )
+    hizli.pack(fill="x")
+
+    for isim, bilgi in list(KONULAR.items())[:8]:
+
+        def sec(isim=isim):
+            konu_sec(isim)
+
+        tk.Button(
+            hizli,
+            text=f"{bilgi['emoji']} {isim}",
+            command=sec,
+            font=("Arial", 9, "bold"),
+            bg=tema["card"],
+            fg=tema["text"],
+            relief="flat",
+            cursor="hand2",
+            padx=7,
+            pady=6
+        ).pack(
+            side="left",
+            padx=2,
+            pady=2
+        )
+
+    # --------------------------------------------------------
+    # ALT MENÜ
+    # --------------------------------------------------------
+
+    alt = tk.Frame(
+        root,
+        bg=tema["bg"]
+    )
+    alt.pack(
+        fill="x",
+        padx=30,
+        pady=10
+    )
+
+    buton(
+        alt,
+        "🏆 Rozetler",
+        rozet_ekrani,
+        tema["gold"]
+    ).pack(side="left", padx=3)
+
+    buton(
+        alt,
+        "📊 İlerleme",
+        ilerleme_ekrani,
+        tema["blue"]
+    ).pack(side="left", padx=3)
+
+    buton(
+        alt,
+        "🌙 Tema",
+        tema_degistir
+    ).pack(side="right", padx=3)
+
+    buton(
+        alt,
+        "🏠 Başlangıç",
+        giris,
+        tema["muted"]
+    ).pack(side="right", padx=3)
+
+
+# ============================================================
+# ROZET EKRANI
+# ============================================================
+
+def rozet_ekrani():
+    temizle()
+    root.configure(bg=tema["bg"])
+
+    tk.Label(
+        root,
+        text="🏆 BAŞARI ROZETLERİ",
+        font=("Arial", 28, "bold"),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack(pady=25)
+
+    tk.Label(
+        root,
+        text=f"Seviye {seviye()}   •   {puan} puan",
+        font=("Arial", 14, "bold"),
+        bg=tema["bg"],
+        fg=tema["gold"]
+    ).pack()
+
+    kart = tk.Frame(
+        root,
+        bg=tema["card"],
+        padx=30,
+        pady=30
+    )
+    kart.pack(
+        padx=80,
+        pady=25,
+        fill="x"
+    )
+
+    rozet_listesi = [
+        ("🌱 İlk Doğru", "İlk doğru cevabını verdin."),
+        ("⭐ 5 Doğru", "Toplam 5 doğru cevap."),
+        ("🏅 Bilgi Avcısı", "10 doğru cevap."),
+        ("💯 100 Puan", "100 puana ulaştın."),
+        ("🔥 3'lü Seri", "3 soruyu arka arkaya doğru bildin."),
+        ("🚀 Seri Ustası", "En uzun serin 5 veya daha fazla.")
+    ]
+
+    for isim, aciklama in rozet_listesi:
+
+        kazanildi = isim in rozetler
+
+        tk.Label(
+            kart,
+            text=("✅ " if kazanildi else "🔒 ") + isim,
+            font=("Arial", 14, "bold"),
+            bg=tema["card"],
+            fg=tema["green"] if kazanildi else tema["muted"]
+        ).pack(
+            anchor="w",
+            pady=6
+        )
+
+        tk.Label(
+            kart,
+            text=aciklama,
+            font=("Arial", 10),
+            bg=tema["card"],
+            fg=tema["muted"]
+        ).pack(
+            anchor="w"
+        )
+
+    buton(
+        root,
+        "← Geri Dön",
+        ana_ekran
+    ).pack(pady=10)
+
+
+# ============================================================
+# İLERLEME EKRANI
+# ============================================================
+
+def ilerleme_ekrani():
+    temizle()
+    root.configure(bg=tema["bg"])
+
+    tk.Label(
+        root,
+        text="📊 ÖĞRENME İLERLEMEN",
+        font=("Arial", 28, "bold"),
+        bg=tema["bg"],
+        fg=tema["text"]
+    ).pack(pady=25)
+
+    kart = tk.Frame(
+        root,
+        bg=tema["card"],
+        padx=40,
+        pady=35
+    )
+    kart.pack(
+        padx=100,
+        pady=20,
+        fill="x"
+    )
+
+    istatistikler = [
+        ("🏆 Toplam Puan", puan),
+        ("⭐ Seviye", seviye()),
+        ("✅ Doğru", dogru),
+        ("❌ Yanlış", yanlis),
+        ("📝 Çözülen Soru", sorulan),
+        ("🔥 Mevcut Seri", seri),
+        ("🚀 En Uzun Seri", en_uzun_seri)
+    ]
+
+    for ad, deger in istatistikler:
+
+        satir = tk.Frame(
+            kart,
+            bg=tema["card"]
+        )
+        satir.pack(
+            fill="x",
+            pady=5
+        )
+
+        tk.Label(
+            satir,
+            text=ad,
+            font=("Arial", 12, "bold"),
+            bg=tema["card"],
+            fg=tema["text"]
+        ).pack(side="left")
+
+        tk.Label(
+            satir,
+            text=str(deger),
+            font=("Arial", 12, "bold"),
+            bg=tema["card"],
+            fg=tema["accent"]
+        ).pack(side="right")
+
+    # Başarı yüzdesi
+    if sorulan > 0:
+        oran = int((dogru / sorulan) * 100)
+    else:
+        oran = 0
+
+    tk.Label(
+        kart,
+        text=f"\n🎯 Başarı oranı: %{oran}",
+        font=("Arial", 16, "bold"),
+        bg=tema["card"],
+        fg=tema["green"]
+    ).pack(pady=15)
+
+    buton(
+        root,
+        "← Geri Dön",
+        ana_ekran
+    ).pack(pady=10)
+
+
+# ============================================================
+# TEMA
+# ============================================================
+
+def tema_degistir():
+    global dark_mode, tema
+
+    dark_mode = not dark_mode
+    tema = DARK if dark_mode else LIGHT
+
+    kaydet()
+    ana_ekran()
+
+
+# ============================================================
+# KAPATIRKEN KAYDET
+# ============================================================
+
+def kapat():
+    kaydet()
+    root.destroy()
+
+
+root.protocol(
+    "WM_DELETE_WINDOW",
+    kapat
+)
+
+
+# ============================================================
+# BAŞLAT
+# ============================================================
+
+yukle()
+giris()
+root.mainloop()

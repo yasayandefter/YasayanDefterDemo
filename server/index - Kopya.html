@@ -1,0 +1,2544 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Yaşayan Defter — Akıllı Öğrenme</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --bg:#050914;
+    --bg2:#091326;
+    --card:rgba(255,255,255,.055);
+    --border:rgba(255,255,255,.10);
+    --text:#f7f9ff;
+    --muted:#98a7bd;
+    --purple:#7b61ff;
+    --cyan:#25d8ff;
+    --green:#40f39a;
+    --danger:#ff718d;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:
+        Inter,
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            rgba(110,75,255,.22),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(0,210,255,.14),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 50% 100%,
+            rgba(110,60,255,.08),
+            transparent 35%
+        ),
+        var(--bg);
+
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header{
+    position:sticky;
+    top:0;
+    z-index:100;
+
+    height:76px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:0 6%;
+
+    border-bottom:1px solid rgba(255,255,255,.08);
+
+    background:rgba(5,9,20,.72);
+
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    font-size:21px;
+    font-weight:800;
+    letter-spacing:-.5px;
+}
+
+.logo-icon{
+    width:44px;
+    height:44px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--purple),
+            var(--cyan)
+        );
+
+    box-shadow:
+        0 0 35px rgba(90,80,255,.30);
+}
+
+.logo span{
+    color:#a79bff;
+}
+
+.status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    color:#8fffc0;
+    font-size:13px;
+}
+
+.status-dot{
+    width:8px;
+    height:8px;
+
+    border-radius:50%;
+
+    background:var(--green);
+
+    box-shadow:
+        0 0 15px var(--green);
+}
+
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero{
+    width:min(1050px,90%);
+
+    margin:auto;
+
+    padding:
+        82px
+        0
+        42px;
+
+    text-align:center;
+}
+
+.hero-badge{
+    display:inline-flex;
+
+    align-items:center;
+    gap:8px;
+
+    padding:8px 14px;
+
+    border:1px solid rgba(130,110,255,.25);
+
+    border-radius:999px;
+
+    background:rgba(110,90,255,.10);
+
+    color:#b8afff;
+
+    font-size:12px;
+    font-weight:700;
+
+    letter-spacing:.8px;
+
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-size:
+        clamp(42px,7vw,76px);
+
+    line-height:.98;
+
+    letter-spacing:-3px;
+
+    margin-bottom:24px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #ffffff 10%,
+            #aaa0ff 48%,
+            #52ddff 90%
+        );
+
+    -webkit-background-clip:text;
+    background-clip:text;
+
+    -webkit-text-fill-color:transparent;
+}
+
+.hero p{
+    max-width:750px;
+
+    margin:auto;
+
+    color:var(--muted);
+
+    font-size:18px;
+
+    line-height:1.75;
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.search-area{
+    width:min(920px,90%);
+
+    margin:
+        0
+        auto
+        65px;
+}
+
+.search-box{
+    display:flex;
+
+    padding:8px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.13);
+
+    border-radius:24px;
+
+    background:
+        rgba(255,255,255,.055);
+
+    box-shadow:
+        0 25px 80px rgba(0,0,0,.32);
+
+    backdrop-filter:blur(20px);
+}
+
+.search-box:focus-within{
+    border-color:
+        rgba(120,100,255,.55);
+
+    box-shadow:
+        0 0 0 4px rgba(100,80,255,.08),
+        0 25px 80px rgba(0,0,0,.35);
+}
+
+.search-box input{
+    flex:1;
+
+    min-width:0;
+
+    border:0;
+    outline:0;
+
+    background:transparent;
+
+    color:white;
+
+    padding:
+        18px
+        20px;
+
+    font-size:17px;
+}
+
+.search-box input::placeholder{
+    color:#6f7d94;
+}
+
+.search-box button{
+    border:0;
+
+    border-radius:17px;
+
+    padding:
+        0
+        30px;
+
+    min-height:58px;
+
+    font-size:15px;
+
+    font-weight:800;
+
+    color:white;
+
+    cursor:pointer;
+
+    background:
+        linear-gradient(
+            135deg,
+            #715dff,
+            #22cfff
+        );
+
+    box-shadow:
+        0 10px 30px
+        rgba(70,100,255,.22);
+
+    transition:.2s;
+}
+
+.search-box button:hover{
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 15px 35px
+        rgba(70,100,255,.35);
+}
+
+.search-box button:active{
+    transform:translateY(0);
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.loading{
+    display:none;
+
+    width:min(1000px,90%);
+
+    margin:
+        -20px
+        auto
+        40px;
+
+    text-align:center;
+
+    color:#aab7ca;
+}
+
+.spinner{
+    width:38px;
+    height:38px;
+
+    margin:
+        0
+        auto
+        15px;
+
+    border:
+        3px solid
+        rgba(255,255,255,.10);
+
+    border-top-color:
+        var(--cyan);
+
+    border-radius:50%;
+
+    animation:
+        spin .8s linear infinite;
+}
+
+@keyframes spin{
+
+    to{
+        transform:rotate(360deg);
+    }
+
+}
+
+
+/* =========================================================
+   RESULT
+========================================================= */
+
+#resultArea{
+    width:min(1250px,90%);
+
+    margin:auto;
+
+    padding-bottom:100px;
+}
+
+.hidden{
+    display:none!important;
+}
+
+
+/* =========================================================
+   TOPIC HEADER
+========================================================= */
+
+.topic-head{
+    display:flex;
+
+    justify-content:space-between;
+    align-items:flex-end;
+
+    gap:25px;
+
+    margin-bottom:25px;
+}
+
+.topic-label{
+    display:inline-flex;
+
+    padding:7px 12px;
+
+    margin-bottom:12px;
+
+    border-radius:999px;
+
+    background:
+        rgba(110,90,255,.12);
+
+    color:#aaa0ff;
+
+    font-size:11px;
+
+    font-weight:800;
+
+    letter-spacing:1px;
+}
+
+.topic-title{
+    font-size:
+        clamp(34px,5vw,58px);
+
+    line-height:1;
+
+    letter-spacing:-2px;
+}
+
+.save-btn{
+    border:
+        1px solid
+        rgba(255,255,255,.13);
+
+    background:
+        rgba(255,255,255,.06);
+
+    color:white;
+
+    border-radius:15px;
+
+    padding:
+        13px
+        18px;
+
+    cursor:pointer;
+
+    white-space:nowrap;
+
+    transition:.2s;
+}
+
+.save-btn:hover{
+    background:
+        rgba(120,100,255,.15);
+
+    border-color:
+        rgba(130,110,255,.35);
+
+    transform:translateY(-2px);
+}
+
+
+/* =========================================================
+   GRID
+========================================================= */
+
+.grid{
+    display:grid;
+
+    grid-template-columns:
+        1.25fr
+        .75fr;
+
+    gap:20px;
+}
+
+.card{
+    position:relative;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.065),
+            rgba(255,255,255,.035)
+        );
+
+    border:
+        1px solid
+        var(--border);
+
+    border-radius:24px;
+
+    padding:26px;
+
+    box-shadow:
+        0 18px 60px
+        rgba(0,0,0,.16);
+
+    overflow:hidden;
+}
+
+.card::before{
+    content:"";
+
+    position:absolute;
+
+    width:180px;
+    height:180px;
+
+    right:-100px;
+    top:-100px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100,80,255,.14),
+            transparent 70%
+        );
+
+    pointer-events:none;
+}
+
+.card h2{
+    font-size:20px;
+
+    margin-bottom:16px;
+}
+
+.card p{
+    color:#bdc8d8;
+
+    line-height:1.8;
+}
+
+
+/* =========================================================
+   AI CARD
+========================================================= */
+
+.ai-card{
+    background:
+        linear-gradient(
+            135deg,
+            rgba(110,90,255,.16),
+            rgba(20,210,255,.045)
+        ),
+        rgba(255,255,255,.04);
+}
+
+.ai-badge{
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:7px;
+
+    margin-bottom:15px;
+
+    color:#b0a6ff;
+
+    font-size:13px;
+
+    font-weight:800;
+}
+
+.ai-card h2{
+    font-size:25px;
+}
+
+.summary-text{
+    font-size:16px;
+
+    color:#d0d7e4!important;
+}
+
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.main-image{
+    display:block;
+
+    width:100%;
+
+    max-height:430px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+    margin-top:22px;
+
+    background:#080d17;
+
+    cursor:pointer;
+
+    transition:.25s;
+}
+
+.main-image:hover{
+    transform:scale(1.008);
+}
+
+
+/* =========================================================
+   FACTS
+========================================================= */
+
+.fact-list{
+    display:grid;
+
+    gap:11px;
+
+    max-height:470px;
+
+    overflow:auto;
+
+    padding-right:4px;
+}
+
+.fact{
+    padding:15px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.065);
+
+    border-radius:16px;
+
+    background:
+        rgba(255,255,255,.04);
+}
+
+.fact strong{
+    display:block;
+
+    margin-bottom:6px;
+
+    color:#f4f6ff;
+}
+
+.fact span{
+    color:#9eacbf;
+
+    line-height:1.55;
+
+    font-size:14px;
+}
+
+
+/* =========================================================
+   GALLERY
+========================================================= */
+
+.full{
+    grid-column:1 / -1;
+}
+
+.gallery{
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:12px;
+}
+
+.gallery-item{
+    position:relative;
+
+    overflow:hidden;
+
+    border-radius:16px;
+
+    height:180px;
+
+    background:#080d17;
+
+    cursor:pointer;
+}
+
+.gallery-item img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    transition:.3s;
+}
+
+.gallery-item:hover img{
+    transform:scale(1.07);
+}
+
+.gallery-overlay{
+    position:absolute;
+
+    left:0;
+    right:0;
+    bottom:0;
+
+    padding:30px 12px 12px;
+
+    background:
+        linear-gradient(
+            transparent,
+            rgba(0,0,0,.85)
+        );
+
+    color:white;
+
+    font-size:12px;
+
+    opacity:0;
+
+    transition:.25s;
+}
+
+.gallery-item:hover .gallery-overlay{
+    opacity:1;
+}
+
+
+/* =========================================================
+   SOURCES
+========================================================= */
+
+.sources{
+    display:grid;
+
+    gap:10px;
+}
+
+.source{
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:15px;
+
+    padding:15px;
+
+    border-radius:15px;
+
+    background:
+        rgba(255,255,255,.04);
+
+    border:
+        1px solid
+        rgba(255,255,255,.06);
+}
+
+.source-title{
+    font-weight:700;
+
+    color:#eef2ff;
+}
+
+.source small{
+    display:block;
+
+    color:#77869c;
+
+    margin-top:5px;
+}
+
+.source a{
+    color:#6edfff;
+
+    text-decoration:none;
+
+    white-space:nowrap;
+
+    font-size:13px;
+
+    font-weight:700;
+}
+
+.source a:hover{
+    text-decoration:underline;
+}
+
+
+/* =========================================================
+   QUIZ
+========================================================= */
+
+.quiz{
+    margin-top:0;
+}
+
+.quiz-question{
+    font-size:18px;
+
+    line-height:1.6;
+
+    margin-bottom:18px;
+
+    color:#e9edf7;
+}
+
+.quiz-options{
+    display:grid;
+
+    gap:10px;
+}
+
+.quiz-option{
+    width:100%;
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    background:
+        rgba(255,255,255,.045);
+
+    color:white;
+
+    padding:14px;
+
+    border-radius:14px;
+
+    text-align:left;
+
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.quiz-option:hover{
+    background:
+        rgba(110,90,255,.15);
+
+    border-color:
+        rgba(120,100,255,.35);
+}
+
+.quiz-result{
+    margin-top:15px;
+
+    min-height:25px;
+
+    font-weight:800;
+}
+
+
+/* =========================================================
+   EMPTY / ERROR
+========================================================= */
+
+.empty{
+    text-align:center;
+
+    padding:
+        80px
+        20px;
+
+    color:#8c9ab0;
+}
+
+.empty-icon{
+    font-size:58px;
+
+    margin-bottom:18px;
+}
+
+.empty h2{
+    color:#eaf0ff;
+
+    margin-bottom:10px;
+}
+
+.error-box{
+    border:
+        1px solid
+        rgba(255,100,130,.20);
+
+    background:
+        rgba(255,80,110,.06);
+
+    border-radius:22px;
+
+    padding:35px;
+
+    text-align:center;
+}
+
+
+/* =========================================================
+   STAT STRIP
+========================================================= */
+
+.stats{
+    display:grid;
+
+    grid-template-columns:
+        repeat(3,1fr);
+
+    gap:12px;
+
+    margin-bottom:20px;
+}
+
+.stat{
+    padding:17px;
+
+    border-radius:17px;
+
+    background:
+        rgba(255,255,255,.035);
+
+    border:
+        1px solid
+        rgba(255,255,255,.07);
+
+    text-align:center;
+}
+
+.stat-number{
+    display:block;
+
+    font-size:22px;
+
+    font-weight:900;
+
+    color:#b9b0ff;
+}
+
+.stat-label{
+    display:block;
+
+    margin-top:5px;
+
+    font-size:12px;
+
+    color:#7f8da3;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-track{
+    background:#060b15;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#26334b;
+
+    border-radius:20px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:900px){
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .gallery{
+        grid-template-columns:
+            repeat(3,1fr);
+    }
+
+}
+
+@media(max-width:650px){
+
+    header{
+        height:68px;
+
+        padding:0 5%;
+    }
+
+    .status{
+        display:none;
+    }
+
+    .hero{
+        padding-top:55px;
+    }
+
+    .hero h1{
+        letter-spacing:-2px;
+    }
+
+    .hero p{
+        font-size:16px;
+    }
+
+    .search-box{
+        flex-direction:column;
+    }
+
+    .search-box button{
+        width:100%;
+    }
+
+    .topic-head{
+        flex-direction:column;
+
+        align-items:flex-start;
+    }
+
+    .save-btn{
+        width:100%;
+    }
+
+    .gallery{
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+
+    .gallery-item{
+        height:145px;
+    }
+
+    .source{
+        flex-direction:column;
+
+        align-items:flex-start;
+    }
+
+    .source a{
+        white-space:normal;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<header>
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            📖
+        </div>
+
+        Yaşayan <span>Defter</span>
+
+    </div>
+
+
+    <div class="status">
+
+        <div class="status-dot"></div>
+
+        Sistem aktif
+
+    </div>
+
+</header>
+
+
+
+<section class="hero">
+
+    <div class="hero-badge">
+        ✨ İNTERNET DESTEKLİ ÖĞRENME MOTORU
+    </div>
+
+    <h1>
+        Bilgi artık sadece okunmuyor.
+    </h1>
+
+    <p>
+        Bir konu yaz. Yaşayan Defter onu araştırıp
+        bilgileri, görselleri, kaynakları ve mini testleri
+        tek bir yaşayan öğrenme deneyimine dönüştürsün.
+    </p>
+
+</section>
+
+
+
+<div class="search-area">
+
+    <div class="search-box">
+
+        <input
+            id="searchInput"
+            type="text"
+            placeholder="Örneğin: Kara Delik, Osmanlı, Einstein, DNA..."
+            autocomplete="off"
+        >
+
+        <button
+            id="searchButton"
+            onclick="searchTopic()"
+        >
+            ✨ Keşfet
+        </button>
+
+    </div>
+
+</div>
+
+
+
+<div id="loading" class="loading">
+
+    <div class="spinner"></div>
+
+    <div>
+        Yaşayan Defter araştırıyor...
+    </div>
+
+</div>
+
+
+
+<main id="resultArea">
+
+    <div class="empty">
+
+        <div class="empty-icon">
+            🌌
+        </div>
+
+        <h2>
+            Bir konu yaz ve keşfet
+        </h2>
+
+        <p>
+            Örneğin <b>Kara Delik</b> yazabilirsin.
+        </p>
+
+    </div>
+
+</main>
+
+
+
+<script>
+
+/* =========================================================
+   YAŞAYAN DEFTER — GÜVENLİ FRONTEND
+   ========================================================= */
+
+
+/* =========================================================
+   API
+========================================================= */
+
+const API_URL = "/api/research?q=";
+
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+let currentData = null;
+
+
+/* =========================================================
+   ARAMA
+========================================================= */
+
+async function searchTopic(){
+
+    const input =
+        document.getElementById("searchInput");
+
+    const button =
+        document.getElementById("searchButton");
+
+    const query =
+        String(input.value || "").trim();
+
+
+    if(!query){
+
+        input.focus();
+
+        return;
+
+    }
+
+
+    showLoading(true);
+
+    button.disabled = true;
+
+    button.textContent = "Araştırılıyor...";
+
+
+    try{
+
+        const response =
+            await fetch(
+                API_URL +
+                encodeURIComponent(query)
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if(!response.ok || !data.ok){
+
+            throw new Error(
+                data.error ||
+                "Araştırma tamamlanamadı."
+            );
+
+        }
+
+
+        currentData = data;
+
+
+        renderResult(
+            data,
+            query
+        );
+
+
+    }
+    catch(error){
+
+        console.error(
+            "ARAŞTIRMA HATASI:",
+            error
+        );
+
+
+        showError(
+            error.message
+        );
+
+    }
+    finally{
+
+        showLoading(false);
+
+        button.disabled = false;
+
+        button.textContent = "✨ Keşfet";
+
+    }
+
+}
+
+
+/* =========================================================
+   ENTER
+========================================================= */
+
+document
+    .getElementById("searchInput")
+    .addEventListener(
+        "keydown",
+        function(event){
+
+            if(event.key === "Enter"){
+
+                searchTopic();
+
+            }
+
+        }
+    );
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+function showLoading(show){
+
+    document
+        .getElementById("loading")
+        .style.display =
+            show
+            ? "block"
+            : "none";
+
+}
+
+
+/* =========================================================
+   GÜVENLİ METİN
+========================================================= */
+
+function safeText(value){
+
+    if(value === null || value === undefined){
+
+        return "";
+
+    }
+
+
+    if(typeof value === "string"){
+
+        return value;
+
+    }
+
+
+    if(typeof value === "number" ||
+       typeof value === "boolean"){
+
+        return String(value);
+
+    }
+
+
+    /*
+       title bazen nesne gelirse
+       artık TypeError vermeyecek.
+    */
+
+    if(typeof value === "object"){
+
+        if(typeof value.title === "string"){
+
+            return value.title;
+
+        }
+
+        if(typeof value.name === "string"){
+
+            return value.name;
+
+        }
+
+        try{
+
+            return JSON.stringify(value);
+
+        }
+        catch{
+
+            return "";
+
+        }
+
+    }
+
+
+    return String(value);
+
+}
+
+
+/* =========================================================
+   BAŞLIK
+========================================================= */
+
+function safeTitle(value, fallback = "Bilinmeyen konu"){
+
+    const title =
+        safeText(value).trim();
+
+
+    return title || fallback;
+
+}
+
+
+/* =========================================================
+   TÜRKÇE KÜÇÜK HARF
+========================================================= */
+
+function lowerTR(value){
+
+    return safeText(value)
+        .toLocaleLowerCase("tr-TR");
+
+}
+
+
+/* =========================================================
+   HTML ESCAPE
+========================================================= */
+
+function escapeHTML(value){
+
+    return safeText(value)
+
+        .replace(/&/g,"&amp;")
+
+        .replace(/</g,"&lt;")
+
+        .replace(/>/g,"&gt;")
+
+        .replace(/"/g,"&quot;")
+
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* =========================================================
+   ATTRIBUTE ESCAPE
+========================================================= */
+
+function escapeAttribute(value){
+
+    return escapeHTML(value);
+
+}
+
+
+/* =========================================================
+   KISALT
+========================================================= */
+
+function shorten(text,max){
+
+    const value =
+        safeText(text);
+
+
+    if(value.length <= max){
+
+        return value;
+
+    }
+
+
+    return value.substring(0,max) + "...";
+
+}
+
+
+/* =========================================================
+   SONUÇLARI GÖSTER
+========================================================= */
+
+function renderResult(data,query){
+
+    const resultArea =
+        document.getElementById(
+            "resultArea"
+        );
+
+
+    const articles =
+        Array.isArray(data?.articles)
+        ? data.articles
+        : [];
+
+
+    const images =
+        Array.isArray(data?.images)
+        ? data.images
+        : [];
+
+
+    /*
+       Boş sonuç kontrolü
+    */
+
+    if(
+        articles.length === 0 &&
+        images.length === 0
+    ){
+
+        showError(
+            "Bu konu için bilgi veya görsel bulunamadı."
+        );
+
+        return;
+
+    }
+
+
+    const firstArticle =
+        articles[0] || {};
+
+
+    const title =
+        safeTitle(
+            firstArticle.title,
+            safeTitle(query,"Konu")
+        );
+
+
+    const description =
+        safeText(
+            firstArticle.text
+        ) ||
+        "Bu konu hakkında açıklama bulunamadı.";
+
+
+    const mainImage =
+        safeText(
+            firstArticle.image
+        ) ||
+        safeText(
+            images[0]?.image
+        );
+
+
+    /* =====================================================
+       HIZLI BİLGİLER
+    ===================================================== */
+
+    const factArticles =
+        articles
+            .filter(
+                article =>
+                    article &&
+                    (
+                        safeText(article.title) ||
+                        safeText(article.text)
+                    )
+            )
+            .slice(0,6);
+
+
+    const factsHTML =
+        factArticles
+            .map(
+                article => {
+
+                    const factTitle =
+                        safeTitle(
+                            article.title,
+                            "Bilgi"
+                        );
+
+
+                    const factText =
+                        shorten(
+                            article.text,
+                            250
+                        );
+
+
+                    return `
+
+                        <div class="fact">
+
+                            <strong>
+                                ${escapeHTML(
+                                    factTitle
+                                )}
+                            </strong>
+
+                            <span>
+                                ${escapeHTML(
+                                    factText
+                                )}
+                            </span>
+
+                        </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+
+    /* =====================================================
+       GALERİ
+    ===================================================== */
+
+    const validImages =
+        images
+            .filter(
+                image =>
+                    image &&
+                    safeText(image.image)
+            )
+            .slice(0,8);
+
+
+    const galleryHTML =
+        validImages
+            .map(
+                image => {
+
+                    const imageURL =
+                        safeText(
+                            image.image
+                        );
+
+
+                    const imageTitle =
+                        safeTitle(
+                            image.title,
+                            title
+                        );
+
+
+                    return `
+
+                        <div
+                            class="gallery-item"
+                            onclick="openImage(
+                                '${escapeAttribute(
+                                    imageURL
+                                )}'
+                            )"
+                        >
+
+                            <img
+                                src="${escapeAttribute(
+                                    imageURL
+                                )}"
+                                alt="${escapeAttribute(
+                                    imageTitle
+                                )}"
+                                loading="lazy"
+                                onerror="
+                                    this.parentElement.style.display='none'
+                                "
+                            >
+
+                            <div class="gallery-overlay">
+
+                                ${escapeHTML(
+                                    shorten(
+                                        imageTitle,
+                                        80
+                                    )
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+
+    /* =====================================================
+       KAYNAKLAR
+    ===================================================== */
+
+    const sourcesHTML =
+        articles
+            .filter(
+                article =>
+                    article &&
+                    safeText(article.url)
+            )
+            .slice(0,8)
+            .map(
+                article => {
+
+                    const articleTitle =
+                        safeTitle(
+                            article.title,
+                            "Kaynak"
+                        );
+
+
+                    const source =
+                        safeTitle(
+                            article.source,
+                            "Wikipedia"
+                        );
+
+
+                    const url =
+                        safeText(
+                            article.url
+                        );
+
+
+                    return `
+
+                        <div class="source">
+
+                            <div>
+
+                                <div class="source-title">
+
+                                    ${escapeHTML(
+                                        articleTitle
+                                    )}
+
+                                </div>
+
+                                <small>
+
+                                    ${escapeHTML(
+                                        source
+                                    )}
+
+                                </small>
+
+                            </div>
+
+
+                            <a
+                                href="${escapeAttribute(
+                                    url
+                                )}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+
+                                Kaynağı aç →
+
+                            </a>
+
+                        </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+
+    /* =====================================================
+       QUIZ
+    ===================================================== */
+
+    const quiz =
+        createQuiz(title);
+
+
+    /* =====================================================
+       İSTATİSTİK
+    ===================================================== */
+
+    const articleCount =
+        articles.length;
+
+
+    const imageCount =
+        images.length;
+
+
+    const sourceCount =
+        articles.filter(
+            article =>
+                safeText(article?.url)
+        ).length;
+
+
+    /* =====================================================
+       EKRANI OLUŞTUR
+    ===================================================== */
+
+    resultArea.innerHTML = `
+
+        <div class="topic-head">
+
+            <div>
+
+                <div class="topic-label">
+
+                    YAŞAYAN DEFTER
+                    •
+                    AKILLI KONU
+
+                </div>
+
+                <h1 class="topic-title">
+
+                    ${escapeHTML(
+                        title
+                    )}
+
+                </h1>
+
+            </div>
+
+
+            <button
+                class="save-btn"
+                onclick="saveToNotebook()"
+            >
+
+                📖 Defterime ekle
+
+            </button>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <span class="stat-number">
+                    ${articleCount}
+                </span>
+
+                <span class="stat-label">
+                    Bilgi sonucu
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span class="stat-number">
+                    ${imageCount}
+                </span>
+
+                <span class="stat-label">
+                    Görsel
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span class="stat-number">
+                    ${sourceCount}
+                </span>
+
+                <span class="stat-label">
+                    Kaynak
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="grid">
+
+
+            <!-- ÖZET -->
+
+            <section class="card ai-card">
+
+                <div class="ai-badge">
+
+                    ✨ Yaşayan Defter Özeti
+
+                </div>
+
+
+                <h2>
+                    Konunun özeti
+                </h2>
+
+
+                <p class="summary-text">
+
+                    ${escapeHTML(
+                        shorten(
+                            description,
+                            1500
+                        )
+                    )}
+
+                </p>
+
+
+                ${
+                    mainImage
+                    ?
+                    `
+
+                    <img
+                        class="main-image"
+                        src="${escapeAttribute(
+                            mainImage
+                        )}"
+                        alt="${escapeAttribute(
+                            title
+                        )}"
+                        loading="lazy"
+                        onclick="openImage(
+                            '${escapeAttribute(
+                                mainImage
+                            )}'
+                        )"
+                        onerror="
+                            this.style.display='none'
+                        "
+                    >
+
+                    `
+                    :
+                    ""
+                }
+
+            </section>
+
+
+            <!-- HIZLI BİLGİLER -->
+
+            <section class="card">
+
+                <h2>
+                    🧠 Hızlı Bilgiler
+                </h2>
+
+
+                <div class="fact-list">
+
+                    ${
+                        factsHTML ||
+                        `
+                            <div class="fact">
+
+                                <span>
+                                    Bilgi bulunamadı.
+                                </span>
+
+                            </div>
+                        `
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- GALERİ -->
+
+            <section class="card full">
+
+                <h2>
+                    🖼️ Konuyu Görselleştir
+                </h2>
+
+
+                ${
+                    galleryHTML
+                    ?
+                    `
+                        <div class="gallery">
+
+                            ${galleryHTML}
+
+                        </div>
+                    `
+                    :
+                    `
+                        <p>
+                            Bu konu için görsel bulunamadı.
+                        </p>
+                    `
+                }
+
+            </section>
+
+
+            <!-- KAYNAKLAR -->
+
+            <section class="card">
+
+                <h2>
+                    📚 Kaynaklar
+                </h2>
+
+
+                <div class="sources">
+
+                    ${
+                        sourcesHTML ||
+                        `
+                            <p>
+                                Kaynak bulunamadı.
+                            </p>
+                        `
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- QUIZ -->
+
+            <section class="card quiz">
+
+                <h2>
+                    🎯 Mini Quiz
+                </h2>
+
+
+                <div class="quiz-question">
+
+                    ${escapeHTML(
+                        quiz.question
+                    )}
+
+                </div>
+
+
+                <div class="quiz-options">
+
+                    ${quiz.options
+                        .map(
+                            (option,index) => `
+
+                                <button
+                                    class="quiz-option"
+                                    onclick="checkQuiz(
+                                        this,
+                                        ${index === quiz.correct}
+                                    )"
+                                >
+
+                                    ${escapeHTML(
+                                        option
+                                    )}
+
+                                </button>
+
+                            `
+                        )
+                        .join("")
+                    }
+
+                </div>
+
+
+                <div
+                    id="quizResult"
+                    class="quiz-result"
+                ></div>
+
+            </section>
+
+
+        </div>
+
+    `;
+
+
+    /*
+       Sonuç geldiğinde sayfayı hafifçe aşağı kaydır.
+    */
+
+    setTimeout(
+        () => {
+
+            document
+                .getElementById("resultArea")
+                .scrollIntoView({
+                    behavior:"smooth",
+                    block:"start"
+                });
+
+        },
+        100
+    );
+
+}
+
+
+/* =========================================================
+   QUIZ OLUŞTUR
+========================================================= */
+
+function createQuiz(title){
+
+    const lower =
+        lowerTR(title);
+
+
+    /*
+       Kara delik
+    */
+
+    if(
+        lower.includes("kara delik")
+    ){
+
+        return {
+
+            question:
+                "Kara deliğin ışığın kaçmasını engelleyecek kadar güçlü çekim alanının sınırına ne ad verilir?",
+
+            options:[
+                "Olay ufku",
+                "Fotosfer",
+                "Asteroit kuşağı"
+            ],
+
+            correct:0
+
+        };
+
+    }
+
+
+    /*
+       Einstein
+    */
+
+    if(
+        lower.includes("einstein")
+    ){
+
+        return {
+
+            question:
+                "Albert Einstein en çok hangi fizik teorisiyle ilişkilendirilir?",
+
+            options:[
+                "Görelilik teorisi",
+                "Levha tektoniği",
+                "Hücre teorisi"
+            ],
+
+            correct:0
+
+        };
+
+    }
+
+
+    /*
+       DNA
+    */
+
+    if(
+        lower === "dna" ||
+        lower.includes(" dna")
+    ){
+
+        return {
+
+            question:
+                "DNA'nın temel görevi nedir?",
+
+            options:[
+                "Genetik bilgiyi taşımak",
+                "Gezegenleri yörüngede tutmak",
+                "Ses dalgalarını üretmek"
+            ],
+
+            correct:0
+
+        };
+
+    }
+
+
+    /*
+       Osmanlı
+    */
+
+    if(
+        lower.includes("osmanlı")
+    ){
+
+        return {
+
+            question:
+                "Osmanlı Devleti hangi bölgede kurulmuştur?",
+
+            options:[
+                "Anadolu",
+                "Güney Amerika",
+                "Avustralya"
+            ],
+
+            correct:0
+
+        };
+
+    }
+
+
+    /*
+       Genel
+    */
+
+    return {
+
+        question:
+            `"${safeTitle(title)}" konusu hakkında aşağıdakilerden hangisi doğrudur?`,
+
+        options:[
+            "Bilimsel ve tarihsel kaynaklarla araştırılabilir.",
+            "Bir bilgisayar işletim sistemidir.",
+            "Bir okyanus canlısıdır."
+        ],
+
+        correct:0
+
+    };
+
+}
+
+
+/* =========================================================
+   QUIZ CEVABI
+========================================================= */
+
+function checkQuiz(button,correct){
+
+    const result =
+        document.getElementById(
+            "quizResult"
+        );
+
+
+    /*
+       Önce tüm seçenekleri normale getir.
+    */
+
+    document
+        .querySelectorAll(".quiz-option")
+        .forEach(
+            item => {
+
+                item.style.borderColor =
+                    "rgba(255,255,255,.10)";
+
+            }
+        );
+
+
+    if(correct){
+
+        result.innerHTML =
+            "🎉 Doğru! Harika gidiyorsun.";
+
+        result.style.color =
+            "#40f39a";
+
+        button.style.borderColor =
+            "#40f39a";
+
+    }
+    else{
+
+        result.innerHTML =
+            "💡 Bu cevap doğru değil. Bir kez daha düşün.";
+
+        result.style.color =
+            "#ff718d";
+
+        button.style.borderColor =
+            "#ff718d";
+
+    }
+
+}
+
+
+/* =========================================================
+   DEFTERE KAYDET
+========================================================= */
+
+function saveToNotebook(){
+
+    if(!currentData){
+
+        alert(
+            "Önce bir konu keşfet."
+        );
+
+        return;
+
+    }
+
+
+    let saved = [];
+
+
+    try{
+
+        saved =
+            JSON.parse(
+                localStorage.getItem(
+                    "yasayanDefter"
+                ) || "[]"
+            );
+
+
+        if(!Array.isArray(saved)){
+
+            saved = [];
+
+        }
+
+    }
+    catch{
+
+        saved = [];
+
+    }
+
+
+    saved.push({
+
+        date:
+            new Date()
+                .toLocaleString("tr-TR"),
+
+        data:
+            currentData
+
+    });
+
+
+    localStorage.setItem(
+        "yasayanDefter",
+        JSON.stringify(saved)
+    );
+
+
+    alert(
+        "📖 Konu Yaşayan Defter'e kaydedildi!"
+    );
+
+}
+
+
+/* =========================================================
+   GÖRSELİ BÜYÜT
+========================================================= */
+
+function openImage(url){
+
+    const imageURL =
+        safeText(url);
+
+
+    if(!imageURL){
+
+        return;
+
+    }
+
+
+    const win =
+        window.open(
+            "",
+            "_blank"
+        );
+
+
+    if(!win){
+
+        alert(
+            "Tarayıcı yeni pencereyi engelledi."
+        );
+
+        return;
+
+    }
+
+
+    win.document.write(`
+
+        <!DOCTYPE html>
+
+        <html lang="tr">
+
+        <head>
+
+            <meta charset="UTF-8">
+
+            <title>
+                Yaşayan Defter Görseli
+            </title>
+
+            <style>
+
+                body{
+
+                    margin:0;
+
+                    min-height:100vh;
+
+                    background:#030711;
+
+                    display:flex;
+
+                    align-items:center;
+
+                    justify-content:center;
+
+                    padding:20px;
+
+                }
+
+                img{
+
+                    max-width:96%;
+
+                    max-height:94vh;
+
+                    object-fit:contain;
+
+                    border-radius:18px;
+
+                    box-shadow:
+                        0 30px 100px
+                        rgba(0,0,0,.7);
+
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <img
+                src="${escapeAttribute(
+                    imageURL
+                )}"
+                alt="Yaşayan Defter görseli"
+            >
+
+        </body>
+
+        </html>
+
+    `);
+
+
+    win.document.close();
+
+}
+
+
+/* =========================================================
+   HATA
+========================================================= */
+
+function showError(message){
+
+    const resultArea =
+        document.getElementById(
+            "resultArea"
+        );
+
+
+    resultArea.innerHTML = `
+
+        <div class="error-box">
+
+            <div class="empty-icon">
+                ⚠️
+            </div>
+
+
+            <h2>
+                Araştırma tamamlanamadı
+            </h2>
+
+
+            <p
+                style="
+                    margin-top:12px;
+                    color:#9eabbe;
+                "
+            >
+
+                ${escapeHTML(
+                    safeText(message) ||
+                    "Bilinmeyen bir hata oluştu."
+                )}
+
+            </p>
+
+
+            <button
+                class="save-btn"
+                style="margin-top:20px;"
+                onclick="searchTopic()"
+            >
+
+                🔄 Tekrar dene
+
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   BAŞLANGIÇ
+========================================================= */
+
+console.log(
+    "📖 Yaşayan Defter hazır."
+);
+
+console.log(
+    "🌐 API:",
+    API_URL
+);
+
+</script>
+
+</body>
+</html>
+```
